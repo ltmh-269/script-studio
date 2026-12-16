@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Script Studio</title>
+<meta name="claude:search" content="A private writing studio for animated explainer video scripts. It learns a writer's style from sample scripts, drafts new scene-by-scene scripts with visual, on-screen text and voiceover columns, offers AI rewrite tools, reads the voiceover aloud at a measured pace to estimate video length, and keeps an inspiration board of motion and design trends. Light grey grid layout with oversized square capitals, round purple buttons and moon and star icons, like a designer portfolio crossed with a script editor.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 40 40%27%3E%3Cmask id=%27m%27%3E%3Crect width=%2740%27 height=%2740%27 fill=%27%23fff%27/%3E%3Ccircle cx=%2721%27 cy=%2715%27 r=%2711%27/%3E%3C/mask%3E%3Ccircle cx=%2714%27 cy=%2722%27 r=%2713.5%27 fill=%27%239b73ff%27 mask=%27url(%23m)%27/%3E%3Cpath d=%27M32 3l2 5 5.3.3-4.1 3.3 1.4 5.2-4.6-2.9-4.6 2.9 1.4-5.2-4.1-3.3 5.3-.3z%27 fill=%27%239b73ff%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter+Tight:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light;--bg:#e3e3df;--p1:#eeeeea;--p2:#d9d9d4;--line:#c2c2bc;--ink:#121212;--mute:#55554f;--acc:#9b73ff;--accd:#e8e0ff;--aink:#121212;--warn:#a8521c;--disp:"Chakra Petch","Arial Narrow",sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg) linear-gradient(90deg,var(--line) 1px,transparent 1px) 0 0/calc(100%/6) 100%;color:var(--ink);font:16px/1.55 "Inter Tight",Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:var(--disp);line-height:.92;margin:0;font-weight:600;text-transform:uppercase}
+h2{font-size:clamp(52px,9vw,124px);letter-spacing:-.01em}h3{font-size:20px;line-height:1.1}
+button,select,input,textarea{font:inherit;color:inherit}
+button{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--ink);background:transparent;display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;text-transform:uppercase;font-size:14px;font-weight:600}
+button:hover{background:var(--ink);color:var(--bg)}button:disabled{opacity:.45;cursor:default}
+button.pri{background:var(--acc);color:var(--aink);border:0;padding:0 24px}
+button.pri:hover{background:#8a5cff}
+button.sm{min-height:36px;padding:0 12px;font-size:13px}
+button.sm.pri{padding:0 20px}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+input,select,textarea{font-size:16px;background:var(--p1);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%}
+textarea{resize:vertical;line-height:1.5}
+label{font-size:13px;color:var(--mute);display:block;margin-bottom:6px;text-transform:uppercase;font-weight:600}
+.band{padding-block:clamp(22px,3vw,44px);padding-inline:max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.mute{color:var(--mute)}.small{font-size:14px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.card{background:var(--p1);border:1px solid var(--line);border-radius:16px;padding:18px}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;background:var(--p2);font-size:13px;text-transform:uppercase}
+.hide{display:none!important}
+.star::before,.moon::before{content:"";width:16px;height:16px;flex:none;background:currentColor;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat}
+.star{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 1.5l2.9 7.6 8.1.4-6.3 5.1 2.1 7.9L12 18l-6.8 4.5 2.1-7.9L1 9.5l8.1-.4z'/%3E%3C/svg%3E")}
+.moon{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M20.5 14.5A9 9 0 0 1 9.5 3.5a9 9 0 1 0 11 11z'/%3E%3C/svg%3E")}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,300px);gap:16px 32px;align-items:end;border-bottom:1px solid var(--line);padding-bottom:20px;margin-bottom:8px}
+.hero p{text-transform:uppercase;font-size:15px;line-height:1.3;margin:0;text-align:right}
+@media(max-width:820px){.hero{grid-template-columns:minmax(0,1fr)}.hero p{text-align:left}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;padding:12px max(4vw,16px)}
+header h1{font-size:20px;display:flex;align-items:center;gap:12px}
+header h1 svg{flex:none}
+nav{display:flex;gap:4px;overflow-x:auto;margin-left:auto}
+nav{gap:clamp(8px,3vw,40px)}nav a{flex:none;color:var(--ink);text-decoration:underline;text-underline-offset:4px;padding:12px 4px;font-size:13px;font-weight:500;text-transform:uppercase}
+nav button{flex:none;align-self:center}
+nav a[aria-current]{font-weight:700;color:var(--ink);text-decoration-color:var(--acc);text-decoration-thickness:3px}
+#banner{background:var(--acc);color:#121212;padding:10px max(4vw,16px);font-size:14px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--p2);border:1px solid var(--acc);padding:10px 18px;border-radius:999px;z-index:9;max-width:90vw}
+</style>
+<header><div class="wrap">
+<h1><svg width="40" height="34" viewBox="0 0 40 34" aria-hidden="true"><defs><mask id="lgm"><rect width="40" height="34" fill="#fff"/><circle cx="20.5" cy="12" r="10" fill="#000"/></mask></defs><circle cx="14" cy="18" r="12.5" fill="#9b73ff" mask="url(#lgm)"/><path d="M31 2.5l1.9 4.6 4.9.3-3.8 3.1 1.3 4.8-4.3-2.7-4.3 2.7 1.3-4.8-3.8-3.1 4.9-.3z" fill="#9b73ff"/></svg>Script Studio</h1>
+<nav id="nav"><a href="#write">Write</a><a href="#style">Lis Script Studio</a><a href="#voice">Voiceover</a><a href="#inspo">Inspiration</a><a href="#settings" id="navSet" class="hide">Settings</a><a href="https://claude.ai/artifact/RYoicN9vzDPmHLiGwy2pHp" id="navClaude" class="hide" target="_blank" rel="noopener">Open in Claude ↗</a><button class="sm pri moon hide" id="instApp">Install as app</button></nav>
+</div></header>
+<div id="banner" class="hide"></div>
+
+<!-- WRITE -->
+<style>
+#write .top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:end}
+#gen{margin-top:18px;display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:16px}
+#gen details{grid-column:1/-1}
+summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+.tools{position:sticky;top:60px;z-index:4;background:var(--bg);padding:12px 0;display:flex;flex-wrap:wrap;gap:10px;align-items:center;border-bottom:1px solid var(--line)}
+.total{font-family:var(--disp);font-size:40px;font-weight:700;color:var(--ink);line-height:1;margin-right:8px}
+.ask{display:flex;gap:8px;flex:1 1 320px}
+.scene{display:grid;grid-template-columns:64px minmax(0,1fr) minmax(0,1fr) minmax(0,1.5fr);gap:12px;padding:16px 0;border-bottom:1px solid var(--line)}
+.scene.on{background:linear-gradient(90deg,var(--accd),transparent)}
+.sn{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.sn b{font-family:var(--disp);font-size:34px;line-height:1;color:var(--ink)}
+.sn span{font-size:13px;color:var(--mute)}
+.scene textarea{min-height:96px;font-size:15px}
+.scene .vo textarea{border-color:var(--acc);background:var(--accd);font-size:16px}
+.colh{text-transform:uppercase;font-weight:600;font-size:13px!important;display:grid;grid-template-columns:64px minmax(0,1fr) minmax(0,1fr) minmax(0,1.5fr);gap:12px;padding-top:14px;font-size:14px;color:var(--mute)}
+.sec{width:100%;font-size:14px;padding:6px 10px;margin-bottom:8px;border-radius:999px}
+.sact{grid-column:2/-1;display:flex;flex-wrap:wrap;gap:6px}
+.echo{grid-column:2/-1;font-size:14px;color:var(--warn);display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}.opt{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;align-content:start;gap:2px}.opt p{margin:.25em 0}.opt button{justify-self:start;margin-top:6px}
+.sug{grid-column:2/-1;border:1px dashed var(--acc);border-radius:14px;padding:14px;background:var(--p1)}
+.sug p{margin:.3em 0}
+#flow li{margin-bottom:8px;cursor:pointer}
+.seg{display:inline-flex;gap:4px;margin-top:14px;padding:4px;border:1px solid var(--line);border-radius:999px}
+.seg button{border-color:transparent}.seg button[aria-pressed=true]{background:var(--acc);color:var(--aink)}
+.sbbar{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-top:14px}.sbbar>div{flex:1 1 160px}
+#frames{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:22px 18px;margin-top:18px}
+.fr{display:grid;gap:6px;align-content:start}
+.fbox{aspect-ratio:16/9;background:#fff;border:1.5px solid var(--ink);border-radius:6px;position:relative;display:grid;place-items:center;padding:22px 10px 8px;text-align:center;color:#121212}
+.fbox .pl,.fbox .pr{position:absolute;top:6px;font-size:10px;border:1px solid #121212;border-radius:999px;padding:0 7px;line-height:16px}
+.fbox .pl{left:6px}.fbox .pr{right:6px;max-width:55%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fbox b{display:block;font-size:14px;line-height:1.25}.fbox i{display:block;font-size:12px;color:#6a6a66;font-style:normal;margin-top:4px;line-height:1.3}
+.fr .meta{display:flex;justify-content:space-between;font-size:13px;color:var(--mute)}.fr .meta b{font-family:var(--disp);font-size:20px;color:var(--ink)}
+.fr label{margin:0;font-size:11px}.fr textarea{font-size:14px;padding:6px 8px;min-height:0}
+.fr.silent .fbox{border-style:dashed}
+.empty{padding:48px 0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;align-items:center}
+@media(max-width:820px){.scene,.colh{grid-template-columns:minmax(0,1fr)}.colh{display:none}.sn{flex-direction:row;align-items:center}.sact,.sug,.echo{grid-column:1}#gen,#write .top,.empty{grid-template-columns:minmax(0,1fr)}.tools{top:110px}}
+</style>
+<main>
+<section id="write" class="band"><div class="wrap">
+ <div class="hero"><h2>Script<br>Writer</h2><p>Scripts in your own voice,<br>beat by beat,<br>timed for animation</p></div>
+ <div class="top">
+  <div class="row" style="gap:12px">
+   <div style="flex:1 1 260px"><label for="pick">Script</label><select id="pick"></select></div>
+   <div style="flex:2 1 300px"><label for="ttl">Title</label><input id="ttl" placeholder="Untitled script"></div>
+  </div>
+  <div class="row"><button id="newBlank" class="moon">Blank script</button><button id="delScript" class="sm">Delete</button></div>
+ </div>
+
+ <div id="gen" class="card" style="margin-top:18px">
+  <div><label for="src">New content to turn into a script</label><textarea id="src" rows="6" placeholder="Paste the original content: lesson notes, exam facts, the brief…"></textarea></div>
+  <div style="display:grid;gap:12px;align-content:start">
+   <div><label for="tlen">Target length (seconds)</label><input id="tlen" type="number" min="20" max="900" value="120"></div>
+   <div><label for="extra">Notes for this one (optional)</label><input id="extra" placeholder="e.g. three tips, end with a summary card"></div>
+   <label class="row" style="color:var(--ink);margin:0"><input id="useInsp" type="checkbox" style="width:auto"> Use pinned inspiration in visual ideas</label>
+   <button id="genBtn" class="pri star">Write script in my style</button>
+   <p id="genMsg" class="small mute" style="margin:0"></p>
+  </div>
+ </div>
+
+ <div id="editor">
+  <div class="tools">
+   <span class="total" id="tot">0:00</span><span class="small mute" id="totSub"></span>
+   <button class="sm" id="undo">Undo</button>
+   <button class="sm moon" id="flowBtn">Check the flow</button>
+   <button class="sm" id="copyBtn">Copy script</button>
+   <button class="sm star hide" id="freshBtn">Rephrase repeats</button>
+   <div class="ask"><input id="askIn" placeholder="Ask for a change to the whole script, e.g. cut 15 seconds from the Tips part"><button class="sm pri star" id="askBtn">Apply</button></div>
+  </div>
+  <div id="whole"></div>
+  <div id="flow"></div>
+  <div class="seg" role="group" aria-label="View"><button class="sm" id="vwS" aria-pressed="true">Script</button><button class="sm" id="vwB" aria-pressed="false">Storyboard frames</button></div>
+  <div id="sbView" class="hide">
+   <div class="card sbbar">
+    <div><label for="abbr">Question type short name</label><input id="abbr" placeholder="WFD" maxlength="8"></div>
+    <div><label for="actLang">Action notes in</label><select id="actLang"><option value="vi">Vietnamese</option><option value="en">English</option></select></div>
+    <button class="pri star" id="mkFrames">Make storyboard frames</button>
+    <button class="sm" id="cpFrames">Copy frames</button>
+    <p id="frMsg" class="small mute" style="margin:0;flex-basis:100%"></p>
+   </div>
+   <div id="frames"></div>
+  </div>
+  <div id="scriptView">
+  <div class="colh"><span></span><span>Visual suggestion</span><span>On-screen text</span><span style="color:#5b34d6;font-weight:700">Voiceover</span></div>
+  <div id="scenes"></div>
+  <div class="row" style="margin-top:16px"><button id="addScene">Add scene</button><span class="small mute">Saved automatically.</span></div>
+  </div>
+ </div>
+
+ <div id="noScript" class="empty hide">
+  <svg viewBox="0 0 360 220" width="100%" aria-hidden="true"><rect x="10" y="20" width="200" height="56" rx="16" fill="#eeeeea" stroke="#c2c2bc"/><rect x="30" y="40" width="120" height="8" rx="4" fill="#8d8d86"/><rect x="10" y="90" width="260" height="56" rx="16" fill="#e8e0ff" stroke="#9b73ff"/><rect x="30" y="110" width="190" height="8" rx="4" fill="#9b73ff"/><rect x="10" y="160" width="160" height="56" rx="16" fill="#eeeeea" stroke="#c2c2bc"/><rect x="30" y="180" width="90" height="8" rx="4" fill="#8d8d86"/><path d="M210 48 C300 48 300 118 270 118" stroke="#9b73ff" stroke-width="3" fill="none"/><path d="M318 76a24 24 0 0 1-30-30 24 24 0 1 0 30 30z" fill="#9b73ff"/><path d="M330 20l3 7.6 8 .5-6.2 5.1 2 7.8-6.8-4.4-6.8 4.4 2-7.8-6.2-5.1 8-.5z" fill="#9b73ff"/></svg>
+  <div><h2>Start your first script</h2><p class="mute">Add one or two of your finished scripts in <a href="#style" style="color:#5b34d6;font-weight:600">Lis Script Studio</a>, then paste new content above and press <b>Write script in my style</b>. Or start a blank script and write it yourself.</p></div>
+ </div>
+</div></section>
+
+<!-- STYLE -->
+<style>
+#style .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:24px;margin-top:20px}
+.smp{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0}
+.stat b{display:block;font-family:var(--disp);font-size:40px;line-height:1;color:var(--acc)}
+#guide{min-height:380px;font-size:15px}
+.up{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:8px}
+.up input{position:absolute;width:1px;height:1px;opacity:0}
+.upb{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0 14px;border:1px solid var(--ink);border-radius:999px;margin:0;color:var(--ink);cursor:pointer;font-size:13px}
+.upb:hover{background:var(--ink);color:var(--bg)}.up input:focus-visible+.upb{outline:2px solid var(--acc);outline-offset:2px}
+@media(max-width:820px){#style .grid{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="style" class="band hide"><div class="wrap">
+ <div class="hero"><h2>Lis Script<br>Studio</h2><p>Your style,<br>learned from<br>your own scripts</p></div>
+ <p class="mute" style="max-width:66ch">Give Script Studio a few scripts you wrote, ideally with the original content beside each. It studies how you turn content into beats, your voiceover voice, and how visuals and on-screen text follow along. New scripts use this guide.</p>
+ <div class="grid">
+  <div>
+   <div class="card">
+    <h3>Add a sample script</h3>
+    <div style="display:grid;gap:12px;margin-top:12px">
+     <div><label for="sT">Title</label><input id="sT" placeholder="e.g. MCMA – Listening, second stop"></div>
+     <div><label for="sS">Original content (optional, helps a lot)</label><textarea id="sS" rows="4"></textarea>
+      <div class="up"><input type="file" id="fS" accept=".docx,.pdf,.txt,.md,.csv,.xlsx,.xls,image/png,image/jpeg,image/webp"><label for="fS" class="upb moon">Upload file</label><span class="small mute" id="mS">Word, PDF, Sheets export, text or image</span></div></div>
+     <div><label for="sX">Your finished script: visuals, on-screen text and voiceover, in any layout</label><textarea id="sX" rows="8"></textarea>
+      <div class="up"><input type="file" id="fX" accept=".docx,.pdf,.txt,.md,.csv,.xlsx,.xls,image/png,image/jpeg,image/webp"><label for="fX" class="upb moon">Upload file</label><span class="small mute" id="mX">FigJam PDF or PNG, Google Sheets .xlsx/.csv, Word</span></div></div>
+     <div class="row"><button id="sAdd" class="pri">Save sample</button><button id="sClear" class="sm">Clear</button></div>
+    </div>
+   </div>
+   <h3 style="margin-top:24px">Samples</h3>
+   <div id="sList"></div>
+  </div>
+  <div>
+   <div class="row" style="justify-content:space-between"><h3>Style guide</h3><button id="learn" class="pri star">Learn my style</button></div>
+   <p id="learnMsg" class="small mute"></p>
+   <div class="stats" id="stats"></div>
+   <label for="guide">You can edit this. It is what every new script follows.</label>
+   <textarea id="guide" placeholder="No guide yet. Save at least one sample, then press Learn my style."></textarea>
+   <div class="row" style="margin-top:10px"><button id="gSave" class="sm">Save guide edits</button><span id="gMsg" class="small mute"></span></div>
+  </div>
+ </div>
+</div></section>
+
+<!-- VOICE -->
+<style>
+#voice .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:24px;margin-top:20px}
+.big{font-family:var(--disp);font-size:clamp(64px,10vw,128px);font-weight:600;color:var(--ink);line-height:.9}
+.voices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.voices button[aria-pressed=true]{background:var(--acc);color:var(--aink)}
+.tl{display:flex;height:64px;border-radius:10px;border:1px solid var(--line);overflow:hidden;margin:18px 0;background:var(--p1)}
+.tl div{border-right:2px solid var(--bg);background:var(--p2);text-transform:uppercase;display:flex;align-items:flex-end;padding:6px;font-size:13px;color:var(--mute);cursor:pointer}
+.tl div.w{background:#f3cfa8}.tl div.on{background:var(--acc);color:var(--aink)}
+.vrow{display:grid;grid-template-columns:44px minmax(0,1fr) 92px;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);align-items:start}
+.vrow.on{background:var(--accd)}
+.vrow .t{font-family:var(--disp);font-weight:700;text-align:right}
+.flag{color:var(--warn);font-size:14px;margin-top:4px}
+input[type=range]{padding:0;accent-color:var(--acc);height:44px}
+@media(max-width:820px){#voice .grid{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="voice" class="band hide"><div class="wrap">
+ <div class="hero"><h2>Voice<br>over</h2><p>Read aloud at<br>your narrator's pace</p></div>
+ <p class="mute" style="max-width:70ch">Times the voiceover the way your narrator speaks. Upload a recording of the voice you'll use and its transcript to measure the real pace. The demo then reads each beat in a Claude voice at that pace. It can't copy the sound of a voice, only its speed.</p>
+ <div class="grid">
+  <div style="display:grid;gap:16px;align-content:start">
+   <div class="card">
+    <h3>Pace from a sample voice</h3>
+    <div style="display:grid;gap:12px;margin-top:12px">
+     <div><label for="aud">Voice sample (MP3, WAV, M4A)</label><input id="aud" type="file" accept="audio/*"></div>
+     <div><label for="audTx">What the recording says</label><textarea id="audTx" rows="4" placeholder="Paste the transcript of the sample"></textarea></div>
+     <button id="measure">Measure pace</button>
+     <p id="mMsg" class="small mute" style="margin:0"></p>
+    </div>
+   </div>
+   <div class="card">
+    <label for="wpm">Narrator pace: <b id="wpmV" style="color:var(--ink)">150</b> words per minute</label>
+    <input id="wpm" type="range" min="100" max="200" value="150">
+    <label for="gap">Breath between beats: <b id="gapV" style="color:var(--ink)">0.6</b> s</label>
+    <input id="gap" type="range" min="0" max="2" step="0.1" value="0.6">
+    <label style="margin-top:8px">Demo voice</label>
+    <div class="voices" id="voices"></div>
+    <p class="small mute" id="rateNote" style="margin-bottom:0"></p>
+   </div>
+  </div>
+  <div>
+   <p class="mute small" style="margin:0" id="vScript"></p>
+   <div class="big" id="vTot">0:00</div>
+   <p class="small mute" id="vSub" style="margin:6px 0 0"></p>
+   <div class="tl" id="tl"></div>
+   <div class="row"><button class="pri moon" id="play">Play the whole script</button><button id="stop" class="hide">Stop</button><span id="pMsg" class="small mute"></span></div>
+   <div id="vrows" style="margin-top:14px"></div>
+  </div>
+ </div>
+</div></section>
+
+<!-- INSPO -->
+<style>
+#inspo .scan{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:16px;align-items:end;margin-top:18px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--aink)}
+.mason{columns:3 280px;column-gap:16px;margin-top:18px}
+.pin{break-inside:avoid;margin-bottom:16px;background:var(--p1);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.pin img{border-radius:16px 16px 0 0}
+.pin img{display:block;width:100%}
+.pin .b{padding:14px 16px}
+.pin h3{font-size:17px;margin-bottom:6px}
+.pin p{margin:.4em 0;font-size:15px}
+.pin ul{margin:.4em 0;padding-left:18px;font-size:15px}
+.ph{background:linear-gradient(110deg,var(--p2) 30%,var(--accd) 50%,var(--p2) 70%) 0 0/300% 100%;display:grid;place-items:center;color:var(--mute);font-size:14px}
+.ph.on{animation:sh 1.6s linear infinite}@keyframes sh{to{background-position:-300% 0}}
+.lk{aspect-ratio:4/5;background:var(--sc);color:#fff;display:flex;flex-direction:column;justify-content:space-between;padding:18px;position:relative;overflow:hidden}
+.lk::after{content:"";position:absolute;right:-30%;bottom:-20%;width:90%;aspect-ratio:1;border-radius:50%;background:rgba(255,255,255,.14)}
+.lk span{font-size:13px;font-weight:600;text-transform:uppercase}.lk b{font-family:var(--disp);font-size:28px;line-height:1;text-transform:uppercase;position:relative;z-index:1;overflow-wrap:anywhere}.lk small{font-size:12px;opacity:.85;position:relative;z-index:1}
+.pin.dropping{outline:3px dashed var(--acc);outline-offset:-3px}
+.sk{position:relative}.sk span{position:absolute;left:8px;bottom:8px;background:rgba(18,18,18,.7);color:#fff;font-size:11px;padding:2px 8px;border-radius:999px}
+.looks{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:10px}
+.pin a{color:#5b34d6;font-weight:600;text-transform:uppercase;font-size:13px}
+.pin .apply{background:var(--accd);border-radius:12px;padding:10px 12px;font-size:15px}
+.swatch{width:22px;height:22px;border-radius:6px;border:1px solid var(--line);display:inline-block}
+.qs{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center;border:2px dashed var(--acc);background:var(--accd)}
+.qs.drag{background:var(--acc)}.qs a.upb{text-decoration:none}
+@media(max-width:820px){.qs{grid-template-columns:minmax(0,1fr)}}
+.add{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:16px}
+@media(max-width:820px){#inspo .scan,.add{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="inspo" class="band hide"><div class="wrap">
+ <div class="hero"><h2>Inspi&shy;ration</h2><p>Trends, references<br>and your board</p></div>
+ <p class="mute" style="max-width:70ch">Scan the web for what's current in motion and design: each trend comes with an animated preview drawn in its style, plus links to real examples. Pin images and links of your own too. Claude reads each pinned image for its style traits, and pinned ideas can feed the visual suggestions in your scripts.</p>
+ <div class="card scan">
+  <div><label for="focus">What to scan for</label><input id="focus" value="animated educational explainer videos, motion graphics, dark UI">
+   <div class="chips" id="cats" style="margin-top:10px"></div></div>
+  <div><button id="scan" class="pri star" style="width:100%">Scan current trends</button><p id="scanMsg" class="small mute" style="margin:8px 0 0"></p></div>
+ </div>
+ <div id="scanOut" class="mason"></div>
+
+ <div class="row" style="justify-content:space-between;margin-top:28px"><h3>My board</h3><div class="chips" id="tagF"></div></div>
+ <div class="card qs" id="qs" tabindex="0" style="margin-top:16px">
+  <div><h3>Quick save from Pinterest</h3><p class="small mute" style="margin:6px 0 0">Browse Pinterest in another tab. On any pin, right-click the image → <b>Copy image</b>, come back here and press <b>Ctrl+V</b> (<b>⌘V</b> on Mac). It goes straight onto your board and Claude reads its style. You can also drag an image file here, or paste a pin link.</p></div>
+  <div class="row"><a class="upb moon" id="pinOpen" href="https://www.pinterest.com/search/pins/?q=motion%20graphics%20explainer" target="_blank" rel="noopener">Open Pinterest</a><span id="qsMsg" class="small mute">Ready: paste anywhere on this tab.</span></div>
+ </div>
+ <div class="add">
+  <div class="card"><label for="img">Add images (screenshots from Dribbble, Pinterest, Behance…)</label><input id="img" type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple><p id="imgMsg" class="small mute" style="margin:8px 0 0">Each image is saved and read for style traits.</p></div>
+  <div class="card" style="display:grid;gap:10px"><div><label for="lnk">Or save a link</label><input id="lnk" placeholder="https://dribbble.com/shots/…"></div><input id="lnkN" placeholder="What you like about it"><button id="lnkAdd">Pin link</button></div>
+ </div>
+ <div id="board" class="mason"></div>
+</div></section>
+
+<section id="settings" class="band hide"><div class="wrap">
+ <div class="hero"><h2>Settings</h2><p>This copy runs<br>in your own browser</p></div>
+ <div style="display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));margin-top:18px">
+  <div class="card" style="display:grid;gap:12px;align-content:start">
+   <h3>Claude API key</h3>
+   <p class="small mute" style="margin:0">Outside claude.ai, the AI tools use your own Anthropic API key (from console.anthropic.com). API usage is billed by Anthropic separately from a Claude subscription. The key is kept only in this browser, never in the website's code.</p>
+   <div><label for="apiKey">API key</label><input id="apiKey" type="password" autocomplete="off" placeholder="sk-ant-…"></div>
+   <div class="row"><div style="flex:1 1 140px"><label for="mQuick">Quick model</label><input id="mQuick"></div><div style="flex:1 1 140px"><label for="mDef">Default model</label><input id="mDef"></div><div style="flex:1 1 140px"><label for="mBig">Best model</label><input id="mBig"></div></div>
+   <div class="row"><button class="pri star" id="apiSave">Save</button><button class="sm" id="apiTest">Test</button><button class="sm" id="apiClear">Remove key</button></div>
+   <p id="apiMsg" class="small mute" style="margin:0"></p>
+  </div>
+  <div class="card" style="display:grid;gap:12px;align-content:start">
+   <h3>Your data</h3>
+   <p class="small mute" style="margin:0">Samples, style guide, scripts and board pins are saved in this browser. Export a backup file now and then, or to move to another computer.</p>
+   <div class="row"><button class="moon" id="dataExport">Export data</button><input type="file" id="dataImport" accept="application/json,.json" class="hide"><label for="dataImport" class="upb moon" style="min-height:44px">Import data</label></div>
+   <p id="dataMsg" class="small mute" style="margin:0"></p>
+   <p class="small mute" style="margin:0">Link previews: when you pin a link, this copy asks microlink.io (a free link-preview service, about 50 links a day) for the page's preview picture, the same way FigJam does. Only the link is sent.</p>
+   <p class="small mute" style="margin:0">Read-aloud uses your browser's built-in voices. The four voice buttons pick from the English voices your system has.</p>
+  </div>
+ </div>
+</div></section>
+</main>
+<div id="toast" class="hide" role="status"></div>
+
+<script>
+/* Local runtime: used only when this page runs outside claude.ai (e.g. GitHub Pages). */
+(function(){
+if(window.claude&&window.claude.use)return;
+const rid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);
+const K='ss.local.v1';let store={};try{store=JSON.parse(localStorage.getItem(K)||'{}')}catch(e){}
+const persist=()=>{try{localStorage.setItem(K,JSON.stringify(store))}catch(e){console.warn('Storage full',e)}};
+const subs=[];const clone=v=>v==null?v:JSON.parse(JSON.stringify(v));
+const notify=p=>subs.slice().forEach(s=>{if(s.p===p||(s.col&&p.startsWith(s.p+'/')&&p.split('/').length===s.p.split('/').length+1))try{s.f()}catch(e){console.error(e)}});
+const M={fromCache:false,hasPendingWrites:false};
+const snapDoc=p=>{const v=store[p];return{id:p.split('/').pop(),exists:!!v,data:()=>clone(v),metadata:M}};
+const sub=(p,col,f)=>{const s={p,col,f};subs.push(s);setTimeout(f,0);return()=>{const i=subs.indexOf(s);if(i>=0)subs.splice(i,1)}};
+const db={doc(p){return{id:p.split('/').pop(),path:p,get:async()=>snapDoc(p),
+  set:async d=>{store[p]=clone(d);persist();notify(p)},update:async d=>{if(!store[p])throw{code:'invalid_argument'};store[p]={...store[p],...clone(d)};persist();notify(p)},
+  delete:async()=>{delete store[p];persist();notify(p)},onSnapshot:(cb)=>sub(p,false,()=>cb(snapDoc(p)))}},
+ collection(c){const q=()=>{const n=c.split('/').length+1;const docs=Object.keys(store).filter(k=>k.startsWith(c+'/')&&k.split('/').length===n).map(snapDoc);return{docs,size:docs.length,empty:!docs.length,metadata:M,docChanges:()=>[]}};
+  return{path:c,get:async()=>q(),onSnapshot:cb=>sub(c,true,()=>cb(q())),doc:id=>db.doc(c+'/'+(id||rid())),add:async d=>{const r=db.doc(c+'/'+rid());await r.set(d);return r}}}};
+/* images in IndexedDB */
+const idb=new Promise((ok,no)=>{try{const r=indexedDB.open('ss-assets',1);r.onupgradeneeded=()=>r.result.createObjectStore('b',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}catch(e){no(e)}});
+const tx=(mode,fn)=>idb.then(d=>new Promise((ok,no)=>{const t=d.transaction('b',mode);const req=fn(t.objectStore('b'));t.oncomplete=()=>ok(req&&req.result);t.onerror=()=>no(t.error)}));
+const urls=new Map();
+const ready=tx('readonly',s=>s.getAll()).then(list=>(list||[]).forEach(r=>urls.set(r.id,URL.createObjectURL(r.blob)))).catch(()=>{});
+const assets={upload:async b=>{const id=rid();await tx('readwrite',s=>s.put({id,blob:b}));const url=URL.createObjectURL(b);urls.set(id,url);return{id,url,sizeBytes:b.size,contentType:b.type}},
+ delete:async id=>{await tx('readwrite',s=>s.delete(id));urls.delete(id)},list:async()=>({assets:[...urls.keys()].map(id=>({id})),usage:{}})};
+window.__ssBlob=id=>urls.get(id)||'';
+/* Claude via the Anthropic API */
+const MODELS={quick:'claude-haiku-5-5',default:'claude-sonnet-5-5',complex:'claude-opus-5-5'};
+const cfg=()=>{try{return JSON.parse(localStorage.getItem('ss.api')||'{}')}catch(e){return{}}};
+const setCfg=c=>{try{localStorage.setItem('ss.api',JSON.stringify(c))}catch(e){}};
+const b64=b=>new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.readAsDataURL(b)});
+async function shrink(b){try{const im=await createImageBitmap(b);const s=Math.min(1,1568/Math.max(im.width,im.height));if(s===1&&b.size<4e6&&/^image\/(png|jpeg|webp|gif)$/.test(b.type))return b;const c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);return await new Promise(ok=>c.toBlob(ok,'image/jpeg',.88))}catch(e){return b}}
+async function call(input,o={}){
+ const c=cfg();if(!c.key)throw{code:'not_granted',message:'Add your Anthropic API key in Settings to use the AI tools.'};
+ const msgs=(typeof input==='string'?[{role:'user',content:input}]:input.map(m=>({role:m.role,content:m.content})));
+ if(o.images){const list=o.images instanceof Blob?[o.images]:[...o.images];const parts=[];for(const b0 of list){const b=await shrink(b0);parts.push({type:'image',source:{type:'base64',media_type:b.type||'image/jpeg',data:await b64(b)}})}const last=msgs[msgs.length-1];last.content=[...parts,{type:'text',text:last.content}]}
+ const tier=o.modelTier&&o.modelTier!=='inherit'?o.modelTier:'default';
+ const body={model:(c.models||{})[tier]||MODELS[tier],max_tokens:16000,messages:msgs};
+ if(o.webSearch)body.tools=[{type:'web_search_20250305',name:'web_search',max_uses:5}];
+ let r;try{r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',signal:o.signal,headers:{'content-type':'application/json','x-api-key':c.key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify(body)})}
+ catch(e){throw{code:e.name==='AbortError'?'cancelled':'upstream_error',message:e.name==='AbortError'?'':'Could not reach the Claude API. Check your connection.'}}
+ const j=await r.json().catch(()=>({}));
+ if(!r.ok)throw{code:r.status===429?'rate_limited':(r.status===401||r.status===403)?'not_granted':r.status===413?'prompt_too_large':'upstream_error',message:(r.status===401?'Your API key was not accepted. ':'')+(j.error&&j.error.message||'Claude API error '+r.status)};
+ const text=(j.content||[]).filter(b=>b.type==='text').map(b=>b.text).join('');
+ if(!text.trim())throw{code:'empty_completion',message:'Claude returned no text. Try again.'};
+ if(o.onText)try{o.onText({text,delta:text})}catch(e){}
+ return{text,truncated:j.stop_reason==='max_tokens'};
+}
+const parse=t=>{try{return JSON.parse(t)}catch(e){}const f=t.match(/```(?:json)?\s*([\s\S]*?)```/);if(f)try{return JSON.parse(f[1])}catch(e){}
+ const a=[t.indexOf('{'),t.indexOf('[')].filter(i=>i>=0);const b=Math.max(t.lastIndexOf('}'),t.lastIndexOf(']'));if(a.length&&Math.min(...a)<b)try{return JSON.parse(t.slice(Math.min(...a),b+1))}catch(e){}
+ throw{code:'invalid_json',message:'The answer came back in the wrong shape. Try again.',text:t}};
+const sample=(i,o)=>call(i,o);
+sample.json=async(i,o={})=>{const r=await call(typeof i==='string'?i+'\n\nReply with the JSON only, no other text.':i,o);if(r.truncated)throw{code:'invalid_json',message:'The answer was too long and got cut off. Ask for less at a time.',text:r.text};return parse(r.text)};
+sample.limits=async()=>({maxPromptBytes:262144,images:{maxCount:20,maxInputBytes:2e7,mediaTypes:['image/png','image/jpeg','image/webp','image/gif']},webSearch:true});
+/* read-aloud with the browser's voices */
+const VN=['rounded','buttery','airy','glassy'];
+const pick=n=>{const vs=(speechSynthesis.getVoices()||[]).filter(v=>/^en/i.test(v.lang));return vs.length?vs[Math.max(0,VN.indexOf(n))%vs.length]:null};
+const tts=window.speechSynthesis?{speak(text,o={}){return new Promise((ok,no)=>{const u=new SpeechSynthesisUtterance(Array.isArray(text)?text.map(x=>x.text).join(' '):String(text));const v=pick(o.voice);if(v){u.voice=v;u.lang=v.lang}else u.lang='en-US';u.rate=o.rate||1;u.onend=()=>ok();u.onerror=e=>no({code:/interrupt|cancel/.test(e.error)?'viewer_stopped':'failed'});speechSynthesis.cancel();speechSynthesis.speak(u)})},
+ stop(){speechSynthesis.cancel()},onState(){},onLine(){},onPosition(){},setRate(){}}:null;
+/* backup */
+async function exportData(){const list=await tx('readonly',s=>s.getAll()).catch(()=>[]);const as=[];for(const r of list||[])as.push({id:r.id,type:r.blob.type,data:await b64(r.blob)});return new Blob([JSON.stringify({app:'script-studio',version:1,db:store,assets:as})],{type:'application/json'})}
+async function importData(f){const d=JSON.parse(await f.text());if(!d||!d.db)throw new Error('bad');Object.assign(store,d.db);persist();
+ for(const a of d.assets||[]){const bin=atob(a.data);const u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);await tx('readwrite',s=>s.put({id:a.id,blob:new Blob([u8],{type:a.type||'image/png'})}))}
+ return Object.keys(d.db).length+(d.assets||[]).length}
+window.__ssLocal={cfg,setCfg,MODELS,exportData,importData};
+const caps={db:ready.then(()=>db),sample,tts,assets:ready.then(()=>assets)};
+window.claude={use:n=>Promise.resolve(caps[n]??null)};
+})();
+</script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);
+const words=s=>(String(s||'').trim().match(/[\p{L}\p{N}'’-]+/gu)||[]).length;
+const fmt=s=>{s=Math.round(s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let tt;const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.remove('hide');clearTimeout(tt);tt=setTimeout(()=>t.classList.add('hide'),3200)};
+const errMsg=e=>(window.__ssLocal&&e?.message&&e.code!=='cancelled'?e.message:null)||({not_granted:'Claude access was not allowed for this page.',rate_limited:'Too many requests just now. Try again in a minute.',invalid_json:'The answer came back in the wrong shape. Try again.',refused:'Claude declined that request. Try rewording it.',session_expired:'Please sign in again.',prompt_too_large:'That is too much text at once. Try shorter samples.',cancelled:'Stopped.'}[e?.code]||'Something went wrong. Try again.');
+
+/* ---------- state ---------- */
+let DB=null,S=null,TTS=null,AS=null,canSearch=false,canImg=false;
+let samples=[],scripts=[],pins=[],styleDoc={guide:'',stats:null},voiceDoc={wpm:150,gap:.6,voice:'rounded',base:165};
+let cur=null,curId=ls.get('ss.cur',null),hist=[],dirty=false;
+
+/* ---------- routing ---------- */
+const views=['write','style','voice','inspo','settings'];
+function route(){const v=views.includes(location.hash.slice(1))?location.hash.slice(1):'write';views.forEach(x=>$('#'+x).classList.toggle('hide',x!==v));document.querySelectorAll('#nav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+v));if(v==='voice')renderVoice();window.scrollTo(0,0)}
+addEventListener('hashchange',route);route();
+
+/* ---------- storage ---------- */
+let chain=Promise.resolve();
+const save=(path,data)=>{if(!DB)return Promise.resolve();chain=chain.then(()=>DB.doc(path).set(data)).catch(e=>{toast(e?.code==='quota_exceeded'?'Storage is full. Delete some old items.':'Could not save. Changes stay on this screen.')});return chain};
+const del=path=>DB?DB.doc(path).delete().catch(()=>toast('Could not delete.')):Promise.resolve();
+const sortBy=(a,k)=>a.sort((x,y)=>(y[k]||0)-(x[k]||0));
+
+/* ---------- WRITE ---------- */
+const estSecs=vo=>words(vo)/voiceDoc.wpm*60;
+const sceneSecs=sc=>{const v=estSecs(sc.vo);return (v?Math.max(v,1.2):2)+voiceDoc.gap};
+function totals(sc){const t=sc.reduce((a,s)=>a+sceneSecs(s),0);return{t,w:sc.reduce((a,s)=>a+words(s.vo),0)}}
+
+function renderPick(){
+ const p=$('#pick');p.innerHTML='<option value="">— Choose a script —</option>'+sortBy([...scripts],'updated').map(s=>`<option value="${esc(s.id)}">${esc(s.title||'Untitled script')}</option>`).join('');
+ p.value=cur?cur.id:'';
+}
+function setCur(s){cur=s?structuredClone(s):null;curId=cur?.id||null;ls.set('ss.cur',curId);hist=[];$('#whole').innerHTML='';$('#flow').innerHTML='';renderPick();renderEditor()}
+function renderEditor(){
+ const has=!!cur;if(has&&!$('#sbView').classList.contains('hide'))renderFrames();$('#editor').classList.toggle('hide',!has);$('#noScript').classList.toggle('hide',has);$('#delScript').disabled=!has;
+ if(!has){$('#ttl').value='';return}
+ if(document.activeElement!==$('#ttl'))$('#ttl').value=cur.title||'';
+ $('#scenes').innerHTML=cur.scenes.map((s,i)=>sceneHTML(s,i)).join('');
+ updTotals();
+}
+function sceneHTML(s,i){return `<div class="scene" data-id="${esc(s.id)}">
+ <div class="sn"><b>${i+1}</b><span data-t>${fmt(sceneSecs(s))}</span></div>
+ <div><input class="sec" data-f="section" value="${esc(s.section)}" placeholder="Section" aria-label="Section"><textarea data-f="visual" aria-label="Visual suggestion">${esc(s.visual)}</textarea></div>
+ <div><textarea data-f="onscreen" aria-label="On-screen text">${esc(s.onscreen)}</textarea></div>
+ <div class="vo"><textarea data-f="vo" aria-label="Voiceover">${esc(s.vo)}</textarea></div>
+ <div class="sact">${[['tighten','Tighten'],['simple','Simpler English'],['flow','Smoother link'],['split','Split into beats'],['style','More like me'],['custom','Custom…']].map(([k,l])=>`<button class="sm" data-a="${k}">${l}</button>`).join('')}<button class="sm" data-a="up" aria-label="Move up">↑</button><button class="sm" data-a="down" aria-label="Move down">↓</button><button class="sm" data-a="del">Delete</button></div>
+ ${(()=>{const e=echoes(s.vo);return e.length?`<div class="echo">Sounds like a sample: ${e.map(x=>'“'+esc(x)+'”').join(', ')} <button class="sm star" data-a="fresh">Rephrase</button></div>`:''})()}
+ <div class="sug hide"></div></div>`}
+function updEcho(){if(!cur)return;const n=cur.scenes.filter(s=>echoes(s.vo).length).length;const b=$('#freshBtn');b.classList.toggle('hide',!n);b.textContent=`Rephrase repeats (${n})`}
+function updTotals(){if(!cur)return;updEcho();const{t,w}=totals(cur.scenes);$('#tot').textContent=fmt(t);$('#totSub').textContent=`${cur.scenes.length} scenes · ${w} words at ${voiceDoc.wpm} wpm`;document.querySelectorAll('.scene').forEach(el=>{const s=cur.scenes.find(x=>x.id===el.dataset.id);if(s)el.querySelector('[data-t]').textContent=fmt(sceneSecs(s))})}
+let st;function touch(){dirty=true;cur.updated=Date.now();clearTimeout(st);st=setTimeout(persist,900)}
+function persist(){if(!cur)return;dirty=false;const c=structuredClone(cur);const i=scripts.findIndex(x=>x.id===c.id);i<0?scripts.push(c):scripts[i]=c;save('scripts/'+c.id,c);renderPick()}
+function snap(){if(cur){hist.push(JSON.stringify(cur.scenes));if(hist.length>30)hist.shift()}}
+function applyScenes(sc){snap();cur.scenes=sc;touch();renderEditor()}
+const normScenes=a=>(Array.isArray(a)?a:[]).map(s=>({id:rid(),section:String(s.section||''),visual:String(s.visual||''),onscreen:String(s.onscreen||s.on_screen||''),vo:String(s.vo||s.voiceover||'')}));
+
+$('#scenes').addEventListener('input',e=>{const f=e.target.dataset.f;if(!f||!cur)return;const id=e.target.closest('.scene').dataset.id;const s=cur.scenes.find(x=>x.id===id);if(s){s[f]=e.target.value;touch();if(f==='vo')updTotals()}});
+$('#ttl').addEventListener('input',e=>{if(cur){cur.title=e.target.value;touch()}});
+$('#pick').addEventListener('change',e=>{if(dirty)persist();setCur(scripts.find(s=>s.id===e.target.value)||null)});
+$('#newBlank').onclick=()=>{if(dirty)persist();const s={id:rid(),title:'Untitled script',source:'',scenes:[{id:rid(),section:'Intro',visual:'',onscreen:'',vo:''}],created:Date.now(),updated:Date.now()};scripts.push(s);save('scripts/'+s.id,s);setCur(s)};
+let delArm=0;$('#delScript').onclick=()=>{if(!cur)return;if(Date.now()-delArm>4000){delArm=Date.now();toast('Press Delete again to remove this script for good.');return}scripts=scripts.filter(s=>s.id!==cur.id);del('scripts/'+cur.id);setCur(null);toast('Script deleted.')};
+$('#addScene').onclick=()=>{snap();cur.scenes.push({id:rid(),section:cur.scenes.at(-1)?.section||'',visual:'',onscreen:'',vo:''});touch();renderEditor()};
+$('#undo').onclick=()=>{if(!hist.length)return toast('Nothing to undo.');cur.scenes=JSON.parse(hist.pop());touch();renderEditor()};
+$('#copyBtn').onclick=async()=>{const t=(cur.title||'')+'\n\n'+cur.scenes.map((s,i)=>`SCENE ${i+1}${s.section?' – '+s.section:''}\nVISUAL: ${s.visual}\nON-SCREEN: ${s.onscreen}\nVO: ${s.vo}`).join('\n\n');try{await navigator.clipboard.writeText(t);toast('Script copied.')}catch(e){toast('Copy was blocked by the browser.')}};
+
+const guideText=()=>styleDoc.guide?.trim()||'(No style guide yet. Write in a friendly, conversational "we" voice for beginner English learners, with short sentences that match animation beats.)';
+const sampleBlock=(n=2,max=9000)=>sortBy([...samples],'created').slice(0,n).map(s=>`<sample title="${s.title}">\n${s.source?`<original_content>\n${s.source.slice(0,max/2)}\n</original_content>\n`:''}<finished_script>\n${s.script.slice(0,max)}\n</finished_script>\n</sample>`).join('\n');
+const inspBlock=()=>{const p=pins.filter(x=>x.title||x.desc).slice(0,10);return p.length?'\n<inspiration_pool>\n'+p.map(x=>`- ${x.title}: ${x.desc||''} ${(x.traits||[]).join('; ')}`).join('\n')+'\n</inspiration_pool>\nDraw visual ideas from this pool where they fit.':''};
+const FRESH='Write FRESH wording. The sample scripts and the quoted lines in the style guide show structure, rhythm and voice only: never copy their sentences, hooks or signature phrases, and never reuse any run of 5 or more words from them (exam facts, names and examples taken from the new content are fine). Vary openings, hooks and transitions: no hook or transition pattern more than once per script.';
+let echoMemo={k:'',set:new Set()};
+const toks=s=>(String(s||'').toLowerCase().match(/[a-z0-9%'’]+/g)||[]).map(w=>w.replace(/’/g,"'"));
+function sampleGrams(){const k=samples.map(s=>s.id).join();if(echoMemo.k===k)return echoMemo.set;const set=new Set();samples.forEach(s=>{const lines=(s.script.match(/^\s*VO:.*$/gim)||[s.script]).join(' ');const t=toks(lines);for(let i=0;i+6<=t.length;i++)set.add(t.slice(i,i+6).join(' '))});echoMemo={k,set};return set}
+function echoes(vo){const G=sampleGrams();if(!G.size)return [];const src=new Set();const st=toks(cur?.source);for(let i=0;i+6<=st.length;i++)src.add(st.slice(i,i+6).join(' '));const t=toks(vo);const hit=[];let i=0;
+ while(i+6<=t.length){const g=t.slice(i,i+6).join(' ');if(G.has(g)&&!src.has(g)){let j=i+6;while(j<t.length&&G.has(t.slice(j-5,j+1).join(' ')))j++;hit.push(t.slice(i,j).join(' '));i=j}else i++}
+ return hit}
+const SCENE_FMT='Each scene: {"section": short part name, "visual": visual suggestion for the animator, "onscreen": on-screen text (minimal, can be empty), "vo": voiceover lines for this beat}';
+const scriptCtx=()=>`<current_script title="${cur.title}">\n${JSON.stringify(cur.scenes.map(({section,visual,onscreen,vo})=>({section,visual,onscreen,vo})))}\n</current_script>`;
+
+$('#genBtn').onclick=async()=>{
+ const src=$('#src').value.trim();if(!src)return toast('Paste the new content first.');if(!S)return toast('Claude is not available on this page right now.');
+ const b=$('#genBtn');b.disabled=true;$('#genMsg').textContent='Writing… this usually takes under a minute.';
+ const len=+$('#tlen').value||120;
+ const prompt=`You write voiceover-led scripts for animated explainer videos. Write a NEW script for the content below, in exactly the writer's style.
+
+<style_guide>
+${guideText()}
+</style_guide>
+
+${samples.length?'Examples of the writer\'s finished scripts. Learn their beat structure, VO voice, rhythm, and how visuals and on-screen text support the VO, but do not reuse their wording:\n'+sampleBlock():''}
+${$('#useInsp').checked?inspBlock():''}
+
+<new_content>
+${src.slice(0,20000)}
+</new_content>
+${$('#extra').value.trim()?'Writer\'s notes for this script: '+$('#extra').value.trim():''}
+
+The question type's interface is explained in a separate video: never script an Interface part. Use the parts Introduction, Scoring & Timing, Tips & Techniques, an Example if the content has one, and Outro.\nTarget length: about ${len} seconds of voiceover at ${voiceDoc.wpm} words per minute (about ${Math.round(len*voiceDoc.wpm/60)} VO words in total). Each scene is one animation beat. The voiceover must flow so the animation moves logically from beat to beat.
+${FRESH}
+Reply with only JSON: {"title": string, "scenes": [scene, ...]}. ${SCENE_FMT}.`;
+ try{const r=await S.json(prompt,{modelTier:'complex',cache:false});const sc=normScenes(r?.scenes);if(!sc.length)throw{code:'invalid_json'};
+  if(dirty)persist();const s={id:rid(),title:String(r.title||'New script'),source:src,scenes:sc,created:Date.now(),updated:Date.now()};scripts.push(s);save('scripts/'+s.id,s);setCur(s);{const n=sc.filter(x=>echoes(x.vo).length).length;$('#genMsg').textContent=n?`Done. ${n} scene(s) still echo a sample, marked in orange. Press Rephrase repeats to fix them.`:'Done. Edit freely below.'}
+ }catch(e){$('#genMsg').textContent=errMsg(e)}finally{b.disabled=false}
+};
+
+$('#scenes').addEventListener('click',async e=>{
+ const btn=e.target.closest('button[data-a]');if(!btn)return;const el=btn.closest('.scene');const id=el.dataset.id;const i=cur.scenes.findIndex(x=>x.id===id);const s=cur.scenes[i];const a=btn.dataset.a;
+ if(a==='del'){snap();cur.scenes.splice(i,1);touch();renderEditor();toast('Scene deleted. Undo brings it back.');return}
+ if(a==='up'||a==='down'){const j=a==='up'?i-1:i+1;if(j<0||j>=cur.scenes.length)return;snap();[cur.scenes[i],cur.scenes[j]]=[cur.scenes[j],cur.scenes[i]];touch();renderEditor();return}
+ const box=el.querySelector('.sug');
+ if(a==='custom'&&!box.dataset.open){box.dataset.open=1;box.classList.remove('hide');box.innerHTML=`<label for="cu-${esc(id)}">What should change in this scene?</label><div class="row"><input id="cu-${esc(id)}" style="flex:1 1 220px"><button class="sm pri" data-a="custom">Rewrite</button></div>`;const inp=box.querySelector('input');inp.onkeydown=k=>{if(k.key==='Enter'&&!k.isComposing){k.preventDefault();box.querySelector('button[data-a=custom]').click()}};inp.focus();return}
+ if(!S)return toast('Claude is not available on this page right now.');
+ const asks={tighten:'Tighten the voiceover: cut filler, keep every idea, use fewer words. Adjust on-screen text if it no longer matches.',simple:'Simplify the voiceover for beginner English learners: shorter sentences, everyday words, same meaning.',flow:'Improve how this beat connects from the previous scene and leads into the next, so the animation transitions logically. Change the visual if the transition needs it.',split:'Split this beat into 2 or 3 shorter beats, each with its own visual suggestion and on-screen text.',style:'Rewrite this scene to match the style guide more closely, in new words.',fresh:'Rephrase the voiceover so it no longer repeats these phrases from the writer\'s earlier scripts: '+echoes(s.vo).map(x=>'"'+x+'"').join(', ')+'. Keep the meaning, the friendly "we" voice and about the same length.',custom:box.querySelector('input')?.value.trim()};
+ if(!asks[a])return toast('Type what should change first.');
+ box.classList.remove('hide');delete box.dataset.open;
+ const ask=asks[a],opts=[];
+ const draw=()=>{box.innerHTML=`<div class="opts">${opts.map((o,k)=>`<div class="opt"><div class="small mute"><b style="color:var(--ink)">Option ${k+1}</b>${o.why?' · '+esc(o.why):''}</div>${o.sc.map(x=>`<p><b style="color:#5b34d6">VO:</b> ${esc(x.vo)}</p><p class="small mute">Visual: ${esc(x.visual)}${x.onscreen?' · On-screen: '+esc(x.onscreen):''}</p>`).join('')}<button class="sm pri" data-k="use" data-o="${k}">Use this</button></div>`).join('')}</div><div class="row" style="margin-top:10px"><button class="sm star" data-k="more">More options</button><button class="sm" data-k="no">Discard</button><span class="small mute ost"></span></div>`};
+ const run=async()=>{
+  const st=box.querySelector('.ost');if(st)st.textContent='Writing 3 more…';else box.innerHTML='<p class="mute">Writing 3 options…</p>';
+  const avoid=opts.length?`\nThese versions were already offered. Make the new ones clearly different from them in wording, rhythm and angle:\n${opts.map((o,k)=>(k+1)+'. '+o.sc.map(x=>x.vo).join(' / ')).join('\n')}`:'';
+  const prompt=`You help edit a voiceover-led animation script.\n<style_guide>\n${guideText()}\n</style_guide>\n${scriptCtx()}\nEdit only scene ${cur.scenes.findIndex(x=>x.id===id)+1}. Request: ${ask}\n${FRESH}${avoid}\nWrite 3 alternative versions. Each must satisfy the request, and they must differ from one another (different wording, rhythm or angle), so the writer has a real choice.\nReply with only JSON: {"options":[{"scenes":[scene,...],"why": a few words on what makes this version different}]}. ${SCENE_FMT}. Each option holds only the replacement scene(s) for that one scene.`;
+  try{const r=await S.json(prompt,{modelTier:'default',cache:false});const got=(Array.isArray(r?.options)?r.options:[]).map(o=>({sc:normScenes(o?.scenes),why:String(o?.why||'')})).filter(o=>o.sc.length);if(!got.length)throw{code:'invalid_json'};opts.push(...got);draw()}
+  catch(err){if(!opts.length)box.innerHTML=`<p>${esc(errMsg(err))}</p><button class="sm" data-k="more">Try again</button>`;else{draw();box.querySelector('.ost').textContent=errMsg(err)}}
+ };
+ box.onclick=ev=>{const b=ev.target.closest('[data-k]');if(!b)return;ev.stopPropagation();const k=b.dataset.k;
+  if(k==='use'){const o=opts[+b.dataset.o];const j=cur.scenes.findIndex(x=>x.id===id);if(j<0||!o)return;const n=[...cur.scenes];n.splice(j,1,...o.sc);box.onclick=null;applyScenes(n);toast('Updated. Undo brings the old version back.')}
+  else if(k==='no'){box.classList.add('hide');box.innerHTML='';box.onclick=null}
+  else if(k==='more'){b.disabled=true;run()}};
+ run();
+});
+
+let wholePrev=[];
+async function runWhole(again){
+ const q=$('#askIn').value.trim();if(!q)return toast('Type the change you want.');if(!S)return toast('Claude is not available on this page right now.');
+ if(!again)wholePrev=[];
+ const w=$('#whole');w.innerHTML=`<div class="card" style="margin-top:12px"><p class="mute">${again?'Writing a different version…':'Reworking the script…'}</p></div>`;$('#askBtn').disabled=true;
+ const avoid=wholePrev.length?`\nEarlier attempts at this request, which the writer wants alternatives to. Take a clearly different approach and wording:\n${wholePrev.map((c,k)=>(k+1)+'. '+c).join('\n')}`:'';
+ const prompt=`You help edit a voiceover-led animation script (one scene = one animation beat; narrator pace ${voiceDoc.wpm} wpm).\n<style_guide>\n${guideText()}\n</style_guide>\n${scriptCtx()}\nRequest from the writer: ${q}\n${FRESH}${avoid}\nKeep everything the request doesn't touch. Reply with only JSON: {"scenes":[scene,...], "changes": two or three short sentences on what you changed}. ${SCENE_FMT}. Return the whole script.`;
+ try{const r=await S.json(prompt,{modelTier:'complex',cache:false});const sc=normScenes(r?.scenes);if(!sc.length)throw{code:'invalid_json'};
+  wholePrev.push(String(r.changes||'')+' Sample lines: '+sc.slice(0,3).map(x=>x.vo).join(' / '));
+  const a=totals(cur.scenes).t,b=totals(sc).t;
+  w.innerHTML=`<div class="card" style="margin-top:12px;border-color:var(--acc)"><p class="small mute" style="margin:0">Version ${wholePrev.length}</p><p>${esc(r.changes||'')}</p><p class="small mute">${cur.scenes.length} → ${sc.length} scenes · ${fmt(a)} → ${fmt(b)}</p><div class="row"><button class="sm pri" id="wOk">Apply to script</button><button class="sm star" id="wAgain">Another version</button><button class="sm" id="wNo">Discard</button></div></div>`;
+  $('#wOk').onclick=()=>{applyScenes(sc);w.innerHTML='';$('#askIn').value='';wholePrev=[];toast('Applied. Undo reverts it.')};$('#wAgain').onclick=()=>runWhole(true);$('#wNo').onclick=()=>{w.innerHTML='';wholePrev=[]};
+ }catch(e){w.innerHTML=`<div class="card" style="margin-top:12px"><p>${esc(errMsg(e))}</p></div>`}finally{$('#askBtn').disabled=false}
+}
+$('#askBtn').onclick=()=>runWhole(false);
+$('#askIn').addEventListener('keydown',k=>{if(k.key==='Enter'&&!k.isComposing){k.preventDefault();runWhole(false)}});
+
+$('#freshBtn').onclick=async()=>{
+ const idx=cur.scenes.map((s,i)=>echoes(s.vo).length?i:-1).filter(i=>i>=0);if(!idx.length)return;if(!S)return toast('Claude is not available on this page right now.');
+ const b=$('#freshBtn');b.disabled=true;b.textContent='Rephrasing…';
+ const items=idx.map(i=>({i,vo:cur.scenes[i].vo,repeats:echoes(cur.scenes[i].vo)}));
+ try{const r=await S.json(`These voiceover lines repeat phrases word for word from the writer's earlier scripts, which makes the new script feel like a template. Rephrase each one so none of the listed phrases remain, keeping its meaning, the friendly "we" voice, beginner-level English, and about the same length. Keep any quoted exam examples unchanged.\n<style_guide>\n${guideText()}\n</style_guide>\n${JSON.stringify(items)}\nReply with only JSON: [{"i": number, "vo": string}].`,{modelTier:'default',cache:false});
+  snap();const before=JSON.stringify(cur.scenes);let n=0;(Array.isArray(r)?r:[]).forEach(x=>{const s=cur.scenes[+x.i];if(s&&x.vo){s.vo=String(x.vo);n++}});touch();renderEditor();
+  const w=$('#whole');w.innerHTML=`<div class="card" style="margin-top:12px;border-color:var(--acc)"><p>Rephrased ${n} line(s) that echoed your samples.</p><div class="row"><button class="sm star" id="rAgain">Try other wording</button><button class="sm" id="rUndo">Undo</button><button class="sm" id="rOk">Keep</button></div></div>`;
+  $('#rOk').onclick=()=>w.innerHTML='';$('#rUndo').onclick=()=>{cur.scenes=JSON.parse(before);hist.pop();touch();renderEditor();w.innerHTML=''};
+  $('#rAgain').onclick=async()=>{const got=items.map(it=>({...it,tried:cur.scenes[it.i]?.vo}));cur.scenes=JSON.parse(before);hist.pop();touch();renderEditor();w.innerHTML='<div class="card" style="margin-top:12px"><p class="mute">Trying different wording…</p></div>';
+   try{const r2=await S.json(`Rephrase each voiceover line so none of its listed repeat phrases remain, keeping its meaning, the friendly "we" voice, beginner-level English and about the same length. A previous attempt ("tried") was rejected: use clearly different wording from it too.\n<style_guide>\n${guideText()}\n</style_guide>\n${JSON.stringify(got)}\nReply with only JSON: [{"i": number, "vo": string}].`,{modelTier:'default',cache:false});
+    snap();(Array.isArray(r2)?r2:[]).forEach(x=>{const s=cur.scenes[+x.i];if(s&&x.vo)s.vo=String(x.vo)});touch();renderEditor();w.innerHTML='';toast('New wording applied. Undo reverts it.')}catch(e){w.innerHTML=`<div class="card" style="margin-top:12px"><p>${esc(errMsg(e))}</p></div>`}};
+ }catch(e){toast(errMsg(e))}finally{b.disabled=false;updEcho()}
+};
+$('#flowBtn').onclick=async()=>{
+ if(!S)return toast('Claude is not available on this page right now.');const f=$('#flow');f.innerHTML='<div class="card" style="margin-top:12px"><p class="mute">Reading the script beat by beat…</p></div>';
+ const prompt=`Review this animation script's voiceover flow. Check that each beat leads logically into the next, that the VO and the visual move together, that no beat carries too much, and that it fits the style guide.\n<style_guide>\n${guideText()}\n</style_guide>\n${scriptCtx()}\nReply with only JSON: {"verdict": one sentence, "notes":[{"scene": number (1-based), "issue": short, "fix": short suggestion}]}. At most 8 notes, most important first. Empty notes if it flows well.`;
+ try{const r=await S.json(prompt,{modelTier:'default',cache:false});const n=Array.isArray(r?.notes)?r.notes:[];
+  f.innerHTML=`<div class="card" style="margin-top:12px"><div class="row" style="justify-content:space-between"><h3>Flow check</h3><button class="sm" id="fX">Close</button></div><p>${esc(r?.verdict||'')}</p><ol>${n.map(x=>`<li data-s="${+x.scene||0}"><b>Scene ${+x.scene||'?'}:</b> ${esc(x.issue)} <span class="mute">— ${esc(x.fix)}</span></li>`).join('')}</ol></div>`;
+  $('#fX').onclick=()=>f.innerHTML='';f.querySelectorAll('li').forEach(li=>li.onclick=()=>{const el=document.querySelectorAll('.scene')[li.dataset.s-1];if(el){el.scrollIntoView({block:'center'});el.querySelector('.vo textarea').focus()}});
+ }catch(e){f.innerHTML=`<div class="card" style="margin-top:12px"><p>${esc(errMsg(e))}</p></div>`}
+};
+
+/* ---------- STORYBOARD FRAMES ---------- */
+function setView(v){const sb=v==='sb';$('#sbView').classList.toggle('hide',!sb);$('#scriptView').classList.toggle('hide',sb);$('#vwS').setAttribute('aria-pressed',!sb);$('#vwB').setAttribute('aria-pressed',sb);ls.set('ss.view',v);if(sb)renderFrames()}
+$('#vwS').onclick=()=>setView('script');$('#vwB').onclick=()=>setView('sb');
+const guessAbbr=()=>{const t=(cur?.title||'').replace(/\(.*?\)/g,'').trim();const w=t.split(/\s+/).filter(x=>/^[A-Za-z]/.test(x)&&!/^(and|or|of|the|a|for|from)$/i.test(x));return w.length>1?w.map(x=>x[0].toUpperCase()).join('').slice(0,5):t.slice(0,5).toUpperCase()};
+function renderFrames(){
+ if(!cur)return;if(document.activeElement!==$('#abbr'))$('#abbr').value=cur.abbr||guessAbbr();
+ const F=cur.frames||[];const ab=esc($('#abbr').value||'');
+ $('#frMsg').textContent=F.length?`${F.length} frames · ${F.filter(f=>!words(f.vo)).length} silent · about ${fmt(F.reduce((a,f)=>a+(words(f.vo)?Math.max(words(f.vo)/voiceDoc.wpm*60,1):1),0))}`:'No frames yet. Each scene becomes several frames: half-sentence VO, silent transition frames, and short action notes, like your Round 3 storyboard.';
+ $('#frames').innerHTML=F.map((f,i)=>`<div class="fr${words(f.vo)?'':' silent'}" data-i="${i}"><div class="fbox"><span class="pl">${ab}</span><span class="pr">${esc(f.section)}</span><div>${f.onscreen?`<b>${esc(f.onscreen)}</b>`:''}<i>${esc(f.frame)}</i></div></div>
+ <div class="meta"><b>${i+1}</b><span>${words(f.vo)?fmt(Math.max(words(f.vo)/voiceDoc.wpm*60,1)):'silent'}</span></div>
+ <label for="fv${i}">VO</label><textarea id="fv${i}" rows="2" data-k="vo">${esc(f.vo)}</textarea>
+ <label for="fa${i}">Action</label><textarea id="fa${i}" rows="2" data-k="action">${esc((f.action||[]).join('\n'))}</textarea></div>`).join('');
+}
+$('#frames').addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;const f=cur.frames[+e.target.closest('.fr').dataset.i];if(!f)return;f[k]=k==='action'?e.target.value.split('\n').map(s=>s.trim()).filter(Boolean):e.target.value;touch()});
+$('#abbr').addEventListener('input',e=>{cur.abbr=e.target.value.trim();touch();renderFrames()});
+$('#mkFrames').onclick=async()=>{
+ if(!cur||!cur.scenes.length)return toast('Write the script first.');if(!S)return toast('Claude is not available on this page right now.');
+ if(cur.frames?.length&&!$('#mkFrames').dataset.ok){$('#mkFrames').dataset.ok=1;$('#frMsg').textContent='This replaces the current frames. Press again to go ahead.';return}
+ delete $('#mkFrames').dataset.ok;
+ const groups=[];cur.scenes.forEach((s,i)=>{const g=groups.at(-1);if(g&&g.section===s.section)g.scenes.push({n:i+1,...s});else groups.push({section:s.section,scenes:[{n:i+1,...s}]})});
+ const vi=$('#actLang').value==='vi';const out=[];cur.frames=out;$('#mkFrames').disabled=true;
+ try{for(const [gi,g] of groups.entries()){
+  $('#frMsg').textContent=`Breaking "${g.section||'part '+(gi+1)}" into frames (${gi+1} of ${groups.length})…`;
+  const prev=out.slice(-2).map(f=>f.frame).join(' | ');
+  const r=await S.json(`You turn an animation script into a draft storyboard, exactly in this writer's storyboard style.
+<style_guide>
+${guideText()}
+</style_guide>
+Question type short name for the header pill: ${$('#abbr').value||guessAbbr()}.
+${gi===0?'This is the START of the video: begin with the opening frames (logo icon pops, title with rising stars, two cards fly in, first card pops and opens) before or alongside the first VO.':''}
+${gi===groups.length-1?'This is the END of the video: finish with the outro frames (cards flip / spread into summary cards, then "Outro").':''}
+Previous frames (for continuity): ${prev||'none'}.
+Scenes to break down (section "${g.section}"):
+${JSON.stringify(g.scenes.map(({n,visual,onscreen,vo})=>({n,visual,onscreen,vo})))}
+Rules: split each scene's VO into frames of about 5–12 words at natural phrase breaks, using the VO WORD FOR WORD (no rewording, nothing dropped). Add silent frames (vo "") for transitions such as opening/closing cards, a tip flying out or back, "pop particle", switching to the next tip. Each frame shows one visual change.
+Reply with only JSON: an array of {"frame": short English description of what the frame shows, "onscreen": exact text visible in the frame or "", "vo": VO words for this frame or "", "action": [1–3 very short animator notes in ${vi?'Vietnamese, in the writer\'s style (e.g. "Hiện text", "Tip 1 bay ra", "Pop particle", "Highlight chữ students")':'English (e.g. "Show text", "Tip 1 flies out", "Pop particles")'}]}.`,{modelTier:'default',cache:false});
+  (Array.isArray(r)?r:[]).forEach(f=>out.push({section:g.section,frame:String(f.frame||''),onscreen:String(f.onscreen||''),vo:String(f.vo||''),action:(Array.isArray(f.action)?f.action:[f.action]).filter(Boolean).map(String)}));
+  renderFrames();
+ }
+ const a=cur.scenes.map(s=>s.vo).join(' ').replace(/\W+/g,' ').trim().toLowerCase(),b=out.map(f=>f.vo).join(' ').replace(/\W+/g,' ').trim().toLowerCase();
+ touch();renderFrames();if(a!==b)$('#frMsg').textContent+=' Note: the frames\' VO differs slightly from the script, so check the wording.';
+ }catch(e){$('#frMsg').textContent=errMsg(e)+(out.length?' The frames made so far are kept.':'');touch();renderFrames()}finally{$('#mkFrames').disabled=false}
+};
+$('#cpFrames').onclick=async()=>{const F=cur?.frames||[];if(!F.length)return toast('No frames yet.');const t=F.map((f,i)=>`${i+1}${f.section?' · '+f.section:''}\nFRAME: ${f.frame}${f.onscreen?'\nON-SCREEN: '+f.onscreen:''}\nVO: ${f.vo}\nACTION:\n${(f.action||[]).map(a=>'• '+a).join('\n')}`).join('\n\n');try{await navigator.clipboard.writeText(t);toast('Frames copied.')}catch(e){toast('Copy was blocked by the browser.')}};
+
+/* ---------- STYLE ---------- */
+function renderSamples(){
+ $('#sList').innerHTML=samples.length?sortBy([...samples],'created').map(s=>`<div class="smp"><div><b>${esc(s.title||'Untitled')}</b><div class="small mute">${words(s.script)} words${s.source?' · with original content':''}</div></div><button class="sm" data-d="${esc(s.id)}">Remove</button></div>`).join(''):'<p class="mute">No samples yet. Your MCMA or Write from Dictation scripts would be a good start.</p>';
+}
+$('#sList').addEventListener('click',e=>{const id=e.target.dataset.d;if(!id)return;samples=samples.filter(s=>s.id!==id);del('samples/'+id);renderSamples()});
+$('#sAdd').onclick=()=>{const script=$('#sX').value.trim();if(!script)return toast('Paste the finished script first.');const s={id:rid(),title:$('#sT').value.trim()||'Sample '+(samples.length+1),source:$('#sS').value.trim(),script,created:Date.now()};samples.push(s);save('samples/'+s.id,s);['#sT','#sS','#sX'].forEach(k=>$(k).value='');renderSamples();toast('Sample saved. Press Learn my style when ready.')};
+$('#sClear').onclick=()=>['#sT','#sS','#sX'].forEach(k=>$(k).value='');
+function renderStyle(){
+ if(document.activeElement!==$('#guide'))$('#guide').value=styleDoc.guide||'';
+ const st=styleDoc.stats;$('#stats').innerHTML=st?[['Words per beat',st.wordsPerBeat],['Words per sentence',st.wordsPerSentence],['Beats per minute',st.beatsPerMinute]].map(([l,v])=>`<div class="card stat"><b>${esc(v??'–')}</b><span class="small mute">${l}</span></div>`).join(''):'';
+ $('#learnMsg').textContent=styleDoc.updated?`Learned from ${styleDoc.from||'?'} sample(s) on ${new Date(styleDoc.updated).toLocaleDateString()}.`:'';
+}
+$('#learn').onclick=async()=>{
+ if(!samples.length)return toast('Save at least one sample first.');if(!S)return toast('Claude is not available on this page right now.');
+ $('#learn').disabled=true;$('#learnMsg').textContent='Studying your scripts…';
+ const prompt=`Study these finished animation scripts by one writer (and, where given, the original content each was written from). Write a style guide another writer could follow to produce new scripts indistinguishable from theirs.
+
+${sampleBlock(6,12000)}
+
+Cover, with concrete examples quoted from the scripts: how they turn source content into beats and sections; script layout and the scene fields they use; voiceover voice, person, tone, sentence length, rhythm, and signature phrases; openings, transitions, and endings; how on-screen text relates to the VO; their habits in visual suggestions; and what they avoid.
+Reply with only JSON: {"guide": the guide as plain text with short headed sections and "- " bullet points, "stats": {"wordsPerBeat": number, "wordsPerSentence": number, "beatsPerMinute": number}}.`;
+ try{const r=await S.json(prompt,{modelTier:'complex',cache:false});if(!r?.guide)throw{code:'invalid_json'};styleDoc={guide:String(r.guide),stats:r.stats||null,updated:Date.now(),from:samples.length};save('settings/style',styleDoc);renderStyle()}
+ catch(e){$('#learnMsg').textContent=errMsg(e)}finally{$('#learn').disabled=false}
+};
+$('#gSave').onclick=()=>{styleDoc={...styleDoc,guide:$('#guide').value};save('settings/style',styleDoc).then(()=>{$('#gMsg').textContent='Saved.'})};
+
+/* ---------- VOICE ---------- */
+const VOICES=[['rounded','Rounded'],['buttery','Buttery'],['airy','Airy'],['glassy','Glassy']];
+const rateFor=()=>Math.min(1.5,Math.max(.7,voiceDoc.wpm/(voiceDoc.base||165)));
+let playing=false,playIdx=-1;
+function renderVoice(){
+ $('#wpm').value=voiceDoc.wpm;$('#wpmV').textContent=voiceDoc.wpm;$('#gap').value=voiceDoc.gap;$('#gapV').textContent=voiceDoc.gap;
+ $('#voices').innerHTML=VOICES.map(([k,l])=>`<button class="sm" data-v="${k}" aria-pressed="${voiceDoc.voice===k}">${l}</button>`).join('');
+ const r=rateFor();$('#rateNote').textContent=TTS?`Reads at ${r.toFixed(2)}× speed to match ${voiceDoc.wpm} wpm${(voiceDoc.wpm/(voiceDoc.base||165)>1.5||voiceDoc.wpm/(voiceDoc.base||165)<.7)?' (as close as the voice allows)':''}.`:'Read-aloud is not available here; the timing estimate still works.';
+ if(voiceDoc.sample)$('#mMsg').textContent=`Last measured: ${voiceDoc.sample}`;
+ if(!cur){$('#vScript').textContent='Open a script in Write first.';$('#vTot').textContent='0:00';$('#tl').innerHTML='';$('#vrows').innerHTML='';$('#play').disabled=true;return}
+ $('#play').disabled=!TTS;
+ const sc=cur.scenes,{t,w}=totals(sc);$('#vScript').textContent=cur.title||'Untitled script';$('#vTot').textContent=fmt(t);$('#vSub').textContent=`estimated video length · ${w} VO words · ${sc.length} beats`;
+ const fl=sc.map(s=>{const f=[];const sec=estSecs(s.vo);if(words(s.vo)>40)f.push('Long beat: consider splitting so the animation keeps moving.');if(words(s.onscreen)*0.3>sec+voiceDoc.gap&&words(s.onscreen))f.push('On-screen text needs more reading time than the VO gives it.');if(!words(s.vo))f.push('No voiceover: timed as a 2 s visual beat.');return f});
+ $('#tl').innerHTML=sc.map((s,i)=>`<div data-i="${i}" class="${fl[i].length?'w':''}${i===playIdx?' on':''}" style="flex:${sceneSecs(s).toFixed(2)}" title="Scene ${i+1}: ${fmt(sceneSecs(s))}">${sceneSecs(s)>6?i+1:''}</div>`).join('');
+ $('#vrows').innerHTML=sc.map((s,i)=>`<div class="vrow${i===playIdx?' on':''}" data-i="${i}"><button class="sm" data-p="${i}" aria-label="Play scene ${i+1}"${TTS?'':' disabled'}>${i+1}</button><div><div class="small mute">${esc(s.section)}</div>${esc(s.vo)||'<span class="mute">(no voiceover)</span>'}${fl[i].map(x=>`<div class="flag">${esc(x)}</div>`).join('')}</div><div class="t">${fmt(sceneSecs(s))}${s.real?`<div class="small mute" style="font-weight:400">heard ${s.real.toFixed(1)} s</div>`:''}</div></div>`).join('');
+}
+$('#voices').addEventListener('click',e=>{const v=e.target.dataset.v;if(!v)return;voiceDoc.voice=v;saveVoice();renderVoice();if(TTS)TTS.speak("Hi! Let's look at how this question type works.",{voice:v,rate:rateFor()}).catch(()=>{})});
+let vt;function saveVoice(){clearTimeout(vt);vt=setTimeout(()=>save('settings/voice',voiceDoc),600)}
+$('#wpm').oninput=e=>{voiceDoc.wpm=+e.target.value;saveVoice();renderVoice();updTotals()};
+$('#gap').oninput=e=>{voiceDoc.gap=+e.target.value;saveVoice();renderVoice();updTotals()};
+$('#measure').onclick=async()=>{
+ const f=$('#aud').files[0],tx=$('#audTx').value;if(!f)return toast('Choose the voice sample first.');const n=words(tx);if(n<15)return toast('Paste the transcript (at least a couple of sentences).');
+ $('#mMsg').textContent='Listening…';
+ try{const AC=window.AudioContext||window.webkitAudioContext;const ac=new AC();const buf=await ac.decodeAudioData(await f.arrayBuffer());const d=buf.getChannelData(0),sr=buf.sampleRate,win=Math.floor(sr*.02);
+  let peak=0;for(let i=0;i<d.length;i+=7)peak=Math.max(peak,Math.abs(d[i]));const th=peak*.06;let a=0,b=d.length-1;
+  for(let i=0;i<d.length;i+=win){let m=0;for(let j=i;j<Math.min(i+win,d.length);j++)m=Math.max(m,Math.abs(d[j]));if(m>th){a=i;break}}
+  for(let i=d.length-win;i>0;i-=win){let m=0;for(let j=i;j<i+win;j++)m=Math.max(m,Math.abs(d[j]));if(m>th){b=i+win;break}}
+  const secs=Math.max(1,(b-a)/sr);const w=Math.round(n/secs*60);ac.close?.();
+  voiceDoc.wpm=Math.min(200,Math.max(100,w));voiceDoc.sample=`${f.name} · ${secs.toFixed(1)} s of speech · ${n} words · ${w} wpm`;save('settings/voice',voiceDoc);renderVoice();updTotals();
+  $('#mMsg').textContent=`Measured ${w} words per minute.`+(w>200||w<100?' Kept within 100–200 for the estimate.':'');
+ }catch(e){$('#mMsg').textContent='Could not read that audio file. Try an MP3 or WAV.'}
+};
+async function playFrom(start,only){
+ if(!TTS||!cur)return;playing=true;$('#stop').classList.remove('hide');$('#play').classList.add('hide');
+ const sc=cur.scenes;let heard=0;const rate=rateFor();
+ for(let i=start;i<(only?start+1:sc.length)&&playing;i++){
+  playIdx=i;renderVoice();document.querySelector(`.vrow[data-i="${i}"]`)?.scrollIntoView({block:'nearest'});
+  const s=sc[i];const t0=performance.now();
+  if(words(s.vo)){try{await TTS.speak(s.vo.slice(0,2000),{voice:voiceDoc.voice,rate,language:'en'})}catch(e){if(e?.code!=='viewer_stopped'&&playing)$('#pMsg').textContent='Playback stopped.';break}}
+  else await new Promise(r=>setTimeout(r,2000));
+  const real=(performance.now()-t0)/1000;s.real=real;heard+=real;
+  if(words(s.vo)>8){const measured=words(s.vo)/real*60;voiceDoc.base=Math.round(.7*(voiceDoc.base||165)+.3*(measured/rate))}
+  if(playing&&!only)await new Promise(r=>setTimeout(r,voiceDoc.gap*1000));heard+=only?0:voiceDoc.gap;
+ }
+ if(heard)$('#pMsg').textContent=`Heard ${fmt(heard)}.`;playing=false;playIdx=-1;saveVoice();$('#stop').classList.add('hide');$('#play').classList.remove('hide');renderVoice();
+}
+$('#play').onclick=()=>playFrom(0,false);
+$('#stop').onclick=()=>{playing=false;TTS?.stop()};
+$('#vrows').addEventListener('click',e=>{const p=e.target.dataset.p;if(p!=null&&!playing)playFrom(+p,true)});
+$('#tl').addEventListener('click',e=>{const i=e.target.dataset.i;if(i!=null)document.querySelector(`.vrow[data-i="${i}"]`)?.scrollIntoView({block:'center'})});
+
+/* ---------- INSPO ---------- */
+const CATS=['Motion','Illustration','UI & layout','Typography','Colour','Transitions'];let cats=new Set(['Motion','Transitions']);let tagSel='';
+$('#cats').innerHTML=CATS.map(c=>`<button class="sm" data-c="${c}" aria-pressed="${cats.has(c)}">${c}</button>`).join('');
+$('#cats').onclick=e=>{const c=e.target.dataset.c;if(!c)return;cats.has(c)?cats.delete(c):cats.add(c);e.target.setAttribute('aria-pressed',cats.has(c))};
+const link=u=>/^https:\/\//.test(u||'')?u:'';
+const blobUrl=id=>window.__ssBlob?window.__ssBlob(id):'/_blob/'+encodeURIComponent(id);
+const cleanSvg=s=>{s=String(s||'').trim();if(!/^<svg[\s>]/i.test(s)||!/<\/svg>\s*$/i.test(s))return '';s=s.replace(/<script[\s\S]*?<\/script>/gi,'').replace(/<foreignObject[\s\S]*?<\/foreignObject>/gi,'').replace(/\son\w+\s*=\s*("[^"]*"|'[^']*')/gi,'').replace(/(href|xlink:href)\s*=\s*("|')(?!#)[^"']*\2/gi,'');if(!/xmlns=/.test(s))s=s.replace(/<svg/i,'<svg xmlns="http://www.w3.org/2000/svg"');return s};
+const svgUrl=s=>'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s);
+const Q=p=>encodeURIComponent((p.query||p.title||'').trim());
+const looks=p=>p.kind==='image'||p.kind==='link'?'':`<div class="looks small"><span class="mute">See real examples:</span> <a href="https://dribbble.com/search/${Q(p)}" target="_blank" rel="noopener">Dribbble</a> <a href="https://www.pinterest.com/search/pins/?q=${Q(p)}" target="_blank" rel="noopener">Pinterest</a> <a href="https://www.behance.net/search/projects?search=${Q(p)}" target="_blank" rel="noopener">Behance</a></div>`;
+function pinHTML(p,saved){const sv=cleanSvg(p.svg);const img=p.assetId?`<img src="${blobUrl(p.assetId)}" alt="${esc(p.title)}" loading="lazy">`:p.ogImage&&window.__ssLocal&&/^https:/.test(p.ogImage)?`<img src="${esc(p.ogImage)}" alt="${esc(p.title)}" loading="lazy" referrerpolicy="no-referrer">`:sv?`<div class="sk"><img src="${svgUrl(sv)}" alt="Preview of ${esc(p.title)}">${p.kind==='link'?'<span>Claude\'s sketch</span>':''}</div>`:p.kind==='link'?`<div class="lk" style="--sc:${siteOf(p.url).color}"><span>${esc(siteOf(p.url).name)}</span><b>${esc(p.title)}</b><small>Drop or paste a picture here</small></div>`:p.kind==='trend'||!saved?`<div class="ph${p.drawing?' on':''}" style="aspect-ratio:${p.ratio||'4/3'}">${p.drawing?'<span>Drawing preview…</span>':''}</div>`:'';
+ return `<article class="pin" data-id="${esc(p.id)}">${img}<div class="b">${p.kind==='link'&&!p.assetId&&!sv&&!(p.ogImage&&window.__ssLocal)?'':`<h3>${esc(p.title)}</h3>`}${p.desc?`<p>${esc(p.desc)}</p>`:''}
+ ${(p.palette||[]).length?`<div class="row" style="gap:6px;margin:6px 0">${p.palette.filter(c=>/^#[0-9a-f]{3,8}$/i.test(c)).map(c=>`<span class="swatch" style="background:${c}" title="${c}"></span>`).join('')}</div>`:''}
+ ${(p.traits||[]).length?`<ul>${p.traits.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:''}
+ ${p.apply?`<p class="apply"><b>For our videos:</b> ${esc(p.apply)}</p>`:''}
+ ${link(p.url)?`<p><a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.urlTitle||'Open link')}</a></p>`:''}
+ ${(p.sources||[]).filter(s=>link(s.url)).map(s=>`<p class="small"><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title||s.url)}</a></p>`).join('')}
+ ${(p.tags||[]).length?`<div class="row" style="gap:6px">${p.tags.map(t=>`<span class="pill">${esc(t)}</span>`).join('')}</div>`:''}
+ ${looks(p)}
+ <div class="row" style="margin-top:10px">${p.kind==='link'&&!p.assetId?`${window.__ssLocal?'<button class="sm" data-x="og">Fetch preview</button>':''}<button class="sm pri moon" data-x="pic">Add picture</button>`:''}${!p.assetId&&!p.drawing?`<button class="sm star" data-x="draw">${sv?'Redraw sketch':p.kind==='link'?'Sketch it':'Draw preview'}</button>`:''}${saved?`${p.assetId&&!p.traits?.length?'<button class="sm" data-x="an">Read style</button>':''}<button class="sm" data-x="rm">Remove</button>`:(pins.some(q=>q.id===p.id)?'<button class="sm" disabled>Pinned</button>':'<button class="sm pri" data-x="pin">Pin to board</button>')}</div></div></article>`}
+let scanned=[];
+const renderScan=()=>{$('#scanOut').innerHTML=scanned.map(p=>pinHTML(p,false)).join('')};
+async function drawPreviews(list){
+ const spec=list.map((p,i)=>({i,title:p.title,desc:p.desc,traits:p.traits,palette:p.palette,ratio:p.ratio||'4/3'}));
+ try{const r=await S.json(`You are a motion designer making thumbnail previews for a mood board, like Dribbble shots. For each trend below, draw ONE self-contained animated SVG that shows the style in action, as a frame from an animated explainer video about English exam tips (cards, pills, icons, connector lines, a few words of type, a progress or audio bar...). Make each one visibly different and faithful to its trend's traits and palette.
+Rules: width 400, height from the given ratio (e.g. 3/4 means viewBox 0 0 400 533). A short seamless loop (3 to 6 s) using CSS @keyframes in a <style> inside the SVG or SMIL <animate>; include @media (prefers-reduced-motion:reduce){*{animation:none!important}}. No <script>, no external images, links or fonts (font-family: sans-serif), no foreignObject. Under 4000 characters each. Polished, balanced composition with a full background.
+Trends: ${JSON.stringify(spec)}
+Reply with only JSON: [{"i": number, "svg": "<svg ...>...</svg>"}].`,{modelTier:'default',cache:false});
+  (Array.isArray(r)?r:[]).forEach(x=>{const p=list[+x.i];if(p&&cleanSvg(x.svg)){p.svg=cleanSvg(x.svg);const pin=pins.find(q=>q.id===p.id);if(pin){pin.svg=p.svg;pin.ratio=p.ratio;save('pins/'+pin.id,pin)}}});
+ }catch(e){toast(errMsg(e))}
+ list.forEach(p=>{if(!p.svg)p.failed=true;delete p.drawing;const pin=pins.find(q=>q.id===p.id);if(pin)delete pin.drawing});renderScan();renderBoard();
+}
+$('#scan').onclick=async()=>{
+ if(!S)return toast('Claude is not available on this page right now.');$('#scan').disabled=true;$('#scanMsg').textContent=canSearch?'Searching the web… this can take a minute.':'Live search is not available here, so this comes from Claude\'s knowledge.';
+ const prompt=`Find what is trending right now (late 2026) in ${[...cats].join(', ')||'motion and visual design'} for: ${$('#focus').value}. Look at design showcases and studios (Dribbble, Behance, Pinterest, Motionographer, studio sites, design trend reports).
+The reader makes animated explainer videos for English exam prep (PTE), with a dark palette, lilac accent (#D19CF6), abstract shapes, pills, connector lines and minimal on-screen text.
+Reply with only JSON: an array of 8 objects {"title": trend name, "desc": what it is (1-2 sentences), "traits": [3-4 concrete visual traits], "palette": [up to 4 hex colours typical of it], "apply": one sentence on how to use it in these explainer videos, "tags": [1-2 of ${JSON.stringify(CATS)}], "sources": [{"title": string, "url": https URL you actually found}]}.`;
+ try{const r=await S.json(prompt,{modelTier:'default',webSearch:canSearch,cache:{gcTime:3600000}});scanned=(Array.isArray(r)?r:r?.trends||[]).map(x=>({...x,id:rid(),traits:(x.traits||[]).map(String),tags:(x.tags||[]).map(String),palette:(x.palette||[]).map(String),sources:(x.sources||[]).filter(s=>s&&typeof s==='object')}));
+  const R=['4/3','3/4','1/1','4/5','16/10'];scanned.forEach((p,i)=>{p.ratio=R[i%R.length];p.drawing=true});renderScan();$('#scanMsg').textContent=scanned.length?`${scanned.length} trends found. Drawing previews…`:'Nothing came back. Try a broader focus.';
+  if(scanned.length){for(let i=0;i<scanned.length;i+=2){$('#scanMsg').textContent=`Drawing previews ${i+1}–${Math.min(i+2,scanned.length)} of ${scanned.length}…`;await drawPreviews(scanned.slice(i,i+2))}$('#scanMsg').textContent=`${scanned.length} trends. Pin the ones you like.`}
+ }catch(e){$('#scanMsg').textContent=errMsg(e)}finally{$('#scan').disabled=false}
+};
+$('#scanOut').addEventListener('click',e=>{if(e.target.dataset.x==='draw'){const p=scanned.find(x=>x.id===e.target.closest('.pin').dataset.id);if(p&&S){p.drawing=true;renderScan();drawPreviews([p])}return}
+ if(e.target.dataset.x!=='pin')return;const id=e.target.closest('.pin').dataset.id;const p=scanned.find(x=>x.id===id);if(!p)return;const n={...p,kind:'trend',created:Date.now()};delete n.drawing;pins.push(n);save('pins/'+n.id,n);e.target.textContent='Pinned';e.target.disabled=true;renderBoard()});
+function renderBoard(){
+ const tags=[...new Set(pins.flatMap(p=>p.tags||[]))];$('#tagF').innerHTML=tags.length?['',...tags].map(t=>`<button class="sm" data-g="${esc(t)}" aria-pressed="${tagSel===t}">${esc(t||'All')}</button>`).join(''):'';
+ const list=sortBy(pins.filter(p=>!tagSel||(p.tags||[]).includes(tagSel)),'created');
+ $('#board').innerHTML=list.length?list.map(p=>pinHTML(p,true)).join(''):'<p class="mute">Your board is empty. Pin trends from a scan, or add screenshots and links.</p>';
+}
+$('#board').addEventListener('dragover',e=>{const c=e.target.closest('.pin');if(!c)return;const p=pins.find(q=>q.id===c.dataset.id);if(p&&p.kind==='link'&&!p.assetId){e.preventDefault();c.classList.add('dropping')}});
+$('#board').addEventListener('dragleave',e=>{e.target.closest?.('.pin')?.classList.remove('dropping')});
+$('#board').addEventListener('drop',e=>{const c=e.target.closest('.pin');if(!c)return;c.classList.remove('dropping');const p=pins.find(q=>q.id===c.dataset.id);const f=[...e.dataTransfer.files].find(f=>f.type.startsWith('image/'));if(p&&f){e.preventDefault();attachPic(p,f,$('#qsMsg'))}});
+$('#tagF').onclick=e=>{const g=e.target.closest('[data-g]');if(!g)return;tagSel=g.dataset.g;renderBoard()};
+async function analyze(blob){
+ if(!S||!canImg)return null;
+ return S.json(`This image is a design or motion-graphics reference pinned by someone who makes animated explainer videos for English exam prep (dark palette, lilac accent, abstract shapes, minimal on-screen text). Describe its visual style.
+Reply with only JSON: {"title": 2-5 word style name, "desc": one sentence, "traits": [3-5 concrete traits: shapes, motion implied, type, layout, texture], "palette": [up to 5 hex colours from the image], "apply": one sentence on how to borrow it for those videos, "tags": [1-2 of ${JSON.stringify(CATS)}]}`,{images:[blob],modelTier:'default'});
+}
+let picTarget=null;
+async function attachPic(p,file,msgEl){if(!AS){toast('Image upload is not available on this page right now.');return}const M=s=>{if(msgEl)msgEl.textContent=s};
+ try{M('Adding the picture…');const a=await AS.upload(file);p.assetId=a.id;save('pins/'+p.id,p);renderBoard();M('Reading its style…');
+  const r=await analyze(file).catch(()=>null);if(r){Object.assign(p,{desc:String(r.desc||p.desc||''),traits:(r.traits||[]).map(String),palette:(r.palette||[]).map(String),apply:String(r.apply||''),tags:(r.tags||[]).map(String)});if(!p.title||p.title.endsWith(' reference'))p.title=String(r.title||p.title);save('pins/'+p.id,p);renderBoard()}
+  M('Picture added.')}catch(e){M(e?.message||'Could not add that picture.')}}
+const picIn=Object.assign(document.createElement('input'),{type:'file',accept:'image/png,image/jpeg,image/webp,image/gif',hidden:true});document.body.append(picIn);
+picIn.onchange=()=>{const f=picIn.files[0];const p=pins.find(q=>q.id===picTarget);picTarget=null;if(f&&p)attachPic(p,f,$('#qsMsg'));picIn.value=''};
+async function addImages(files,msgEl,from){
+ if(!files.length)return;if(!AS){msgEl.textContent='Image upload is not available on this page right now.';return}const M=s=>{msgEl.textContent=s};
+ for(const [k,f] of files.entries()){
+  M(`Uploading ${k+1} of ${files.length}…`);
+  try{const a=await AS.upload(f);const p={id:rid(),kind:'image',assetId:a.id,title:(f.name&&f.name!=='image.png'?f.name:'Pasted image').replace(/\.[^.]+$/,''),created:Date.now(),tags:[]};if(from&&link(from)){p.url=from;p.urlTitle='Open source'}pins.push(p);await save('pins/'+p.id,p);renderBoard();
+   M('Reading its style…');
+   try{const r=await analyze(f);if(r){Object.assign(p,{title:String(r.title||p.title),desc:String(r.desc||''),traits:(r.traits||[]).map(String),palette:(r.palette||[]).map(String),apply:String(r.apply||''),tags:(r.tags||[]).map(String)});save('pins/'+p.id,p);renderBoard()}}catch(err){}
+  }catch(err){M(err?.message||'Upload failed.');return}
+ }
+ M(files.length>1?`Added ${files.length} images to your board.`:'Added to your board.');
+}
+$('#img').onchange=async e=>{await addImages([...e.target.files],$('#imgMsg'));e.target.value=''};
+const SITES={dribbble:['Dribbble','#ea4c89'],pinterest:['Pinterest','#e60023'],pin:['Pinterest','#e60023'],behance:['Behance','#1769ff'],instagram:['Instagram','#c13584'],youtube:['YouTube','#ff0000'],vimeo:['Vimeo','#1ab7ea'],motionographer:['Motionographer','#121212']};
+const siteOf=u=>{const host=String(u||'').replace(/^https?:\/\/(www\.)?/,'').split('/')[0];const k=Object.keys(SITES).find(s=>host.split('.').includes(s)||host.startsWith(s+'.'));return k?{name:SITES[k][0],color:SITES[k][1],host}:{name:host,color:'#9b73ff',host}};
+const slugTitle=u=>{try{const parts=new URL(u).pathname.split('/').filter(Boolean);const best=parts.map(p=>decodeURIComponent(p).replace(/^\d+[-_]?/,'').replace(/[-_]+/g,' ').trim()).filter(p=>p.split(' ').length>=2&&!/^(shots|gallery|pin|search|projects)$/i.test(p)).pop();return best?best.replace(/\b\w/g,c=>c.toUpperCase()):''}catch(e){return ''}};
+async function fetchPreview(p){
+ if(!window.__ssLocal)return;
+ try{const r=await fetch('https://api.microlink.io/?url='+encodeURIComponent(p.url));const j=await r.json();const d=j&&j.data;if(!d)return;
+  const img=d.image&&d.image.url;if(d.title&&(!p.title||p.title.endsWith(' reference')))p.title=String(d.title).slice(0,120);if(d.description&&!p.desc)p.desc=String(d.description).slice(0,240);
+  if(img&&/^https:/.test(img)){let blob=null;try{const ir=await fetch(img);if(ir.ok){blob=await ir.blob();if(!blob.type.startsWith('image/'))blob=null}}catch(e){}
+   if(blob&&AS){await attachPic(p,blob,$('#qsMsg'));return}p.ogImage=img}
+  save('pins/'+p.id,p);renderBoard();$('#qsMsg').textContent=img?'Preview added.':'This site gave no preview image. Use Add picture or Sketch it.';
+ }catch(e){$('#qsMsg').textContent='Could not fetch a preview for that link. Use Add picture or Sketch it.'}}
+const pinLink=(u,note)=>{const host=u.replace(/^https:\/\/(www\.)?/,'').split('/')[0];const p={id:rid(),kind:'link',url:u,urlTitle:siteOf(u).name,title:note||slugTitle(u)||siteOf(u).name+' reference',desc:'',created:Date.now(),tags:[]};pins.push(p);save('pins/'+p.id,p);renderBoard();if(window.__ssLocal){$('#qsMsg').textContent='Fetching a preview…';fetchPreview(p)}};
+const inInspo=()=>!$('#inspo').classList.contains('hide');
+document.addEventListener('paste',e=>{
+ if(!inInspo())return;const t=e.target;if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'))return;
+ const dt=e.clipboardData;if(!dt)return;const files=[...dt.files].filter(f=>f.type.startsWith('image/'));
+ const html=dt.getData('text/html')||'';const src=(html.match(/<a[^>]+href="(https:[^"]+)"/i)||[])[1]||'';
+ if(files.length){e.preventDefault();const tp=pins.find(q=>q.id===picTarget);if(tp){picTarget=null;attachPic(tp,files[0],$('#qsMsg'));return}addImages(files,$('#qsMsg'),src);return}
+ const txt=(dt.getData('text/plain')||'').trim();
+ if(link(txt)){e.preventDefault();pinLink(txt);$('#qsMsg').textContent='Link pinned. To see the picture on your board, copy the image itself and paste it.'}
+ else if(/<img/i.test(html)){$('#qsMsg').textContent='That copied the page, not the image. Right-click the image itself → Copy image.'}
+});
+const qs=$('#qs');
+qs.addEventListener('dragover',e=>{e.preventDefault();qs.classList.add('drag')});
+qs.addEventListener('dragleave',()=>qs.classList.remove('drag'));
+qs.addEventListener('drop',e=>{e.preventDefault();qs.classList.remove('drag');const dt=e.dataTransfer;const files=[...dt.files].filter(f=>f.type.startsWith('image/'));
+ const u=(dt.getData('text/uri-list')||dt.getData('text/plain')||'').split('\n').find(x=>link(x.trim()))?.trim()||'';
+ if(files.length)return addImages(files,$('#qsMsg'),u);
+ if(u){pinLink(u);$('#qsMsg').textContent='Link pinned. Browsers only hand over a link when dragging between tabs, so copy and paste the image to keep the picture.'}});
+$('#focus').addEventListener('input',e=>{$('#pinOpen').href='https://www.pinterest.com/search/pins/?q='+encodeURIComponent(e.target.value.trim()||'motion graphics explainer')});
+$('#lnkAdd').onclick=()=>{const u0=$('#lnk').value.trim();if(link(u0)){pinLink(u0,$('#lnkN').value.trim());$('#lnk').value='';$('#lnkN').value='';$('#qsMsg').textContent='Link pinned. Use Add picture on its card to give it the real image.';return}const u=$('#lnk').value.trim();if(!link(u))return toast('Paste a full https:// link.');const host=u.replace(/^https:\/\/(www\.)?/,'').split('/')[0];const p={id:rid(),kind:'link',url:u,urlTitle:host,title:$('#lnkN').value.trim()||host,desc:'',created:Date.now(),tags:[]};pins.push(p);save('pins/'+p.id,p);$('#lnk').value='';$('#lnkN').value='';renderBoard()};
+$('#board').addEventListener('click',async e=>{const x=e.target.dataset.x;if(!x)return;const id=e.target.closest('.pin').dataset.id;const p=pins.find(q=>q.id===id);if(!p)return;
+ if(x==='og'){$('#qsMsg').textContent='Fetching a preview…';fetchPreview(p);return}
+ if(x==='pic'){picTarget=p.id;$('#qsMsg').textContent='Choose a file, or press Esc and paste a copied image (Ctrl+V / ⌘V) to put it on this card.';picIn.click();return}
+ if(x==='draw'){if(!S)return toast('Claude is not available on this page right now.');p.drawing=true;renderBoard();await drawPreviews([p]);return}
+ if(x==='rm'){pins=pins.filter(q=>q.id!==id);del('pins/'+id);if(p.assetId&&AS)AS.delete(p.assetId).catch(()=>{});renderBoard()}
+ if(x==='an'){e.target.disabled=true;e.target.textContent='Reading…';try{const b=await (await fetch(blobUrl(p.assetId))).blob();const r=await analyze(b);if(r){Object.assign(p,{title:String(r.title||p.title),desc:String(r.desc||''),traits:(r.traits||[]).map(String),palette:(r.palette||[]).map(String),apply:String(r.apply||''),tags:(r.tags||[]).map(String)});save('pins/'+p.id,p)}}catch(err){toast('Could not read that image.')}renderBoard()}
+});
+
+/* ---------- file import ---------- */
+const libs={};
+const lib=(k,urls)=>libs[k]||(libs[k]=urls.reduce((p,u)=>p.then(()=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=()=>no(new Error('load'));document.body.append(s)})),Promise.resolve()));
+const CDN='https://cdnjs.cloudflare.com/ajax/libs/';
+async function readDocx(f){await lib('mammoth',[CDN+'mammoth/1.6.0/mammoth.browser.min.js']);return (await mammoth.extractRawText({arrayBuffer:await f.arrayBuffer()})).value}
+async function readSheet(f){await lib('xlsx',[CDN+'xlsx/0.18.5/xlsx.full.min.js']);const wb=XLSX.read(await f.arrayBuffer(),{type:'array'});return wb.SheetNames.map(n=>(wb.SheetNames.length>1?'## '+n+'\n':'')+XLSX.utils.sheet_to_csv(wb.Sheets[n],{FS:'\t',blankrows:false})).join('\n\n')}
+async function readPdf(f){await lib('pdf',[CDN+'pdf.js/3.11.174/pdf.worker.min.js',CDN+'pdf.js/3.11.174/pdf.min.js']);const pdf=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise;let out=[];
+ for(let p=1;p<=pdf.numPages;p++){const tc=await (await pdf.getPage(p)).getTextContent();const rows={};tc.items.forEach(it=>{if(!it.str.trim())return;const y=Math.round(it.transform[5]/4)*4;(rows[y]=rows[y]||[]).push([it.transform[4],it.str])});
+  out.push(Object.keys(rows).map(Number).sort((a,b)=>b-a).map(y=>rows[y].sort((a,b)=>a[0]-b[0]).map(x=>x[1]).join('   ')).join('\n'))}
+ return out.join('\n\n')}
+async function tiles(f){const img=await createImageBitmap(f);const T=1100,ov=80,cols=Math.max(1,Math.ceil((img.width-ov)/(T-ov))),rows=Math.max(1,Math.ceil((img.height-ov)/(T-ov)));const tw=Math.ceil(img.width/cols)+ov,th=Math.ceil(img.height/rows)+ov;const out=[];
+ for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){const x=Math.min(c*(tw-ov),Math.max(0,img.width-tw)),y=Math.min(r*(th-ov),Math.max(0,img.height-th));const cv=document.createElement('canvas');cv.width=Math.min(tw,img.width);cv.height=Math.min(th,img.height);cv.getContext('2d').drawImage(img,x,y,cv.width,cv.height,0,0,cv.width,cv.height);out.push({r,c,blob:await new Promise(ok=>cv.toBlob(ok,'image/jpeg',.9))})}
+ return {rows,cols,out}}
+async function readImage(f,msg){
+ if(!S||!canImg)throw new Error('Reading images needs Claude, which is not available here.');
+ const lim=(await S.limits().catch(()=>null))?.images?.maxCount||5;const {rows,cols,out}=await tiles(f);const per=Math.max(1,Math.floor(lim/cols))*cols;const parts=[];
+ for(let i=0;i<out.length;i+=per){const b=out.slice(i,i+per);msg(`Reading the image, part ${Math.floor(i/per)+1} of ${Math.ceil(out.length/per)}…`);
+  const r0=b[0].r,r1=b.at(-1).r;
+  const {text}=await S(`These ${b.length} images are tiles of one tall board (an animation script or its source content, often laid out in columns such as section, animation notes, storyboard frame, and voiceover). They are rows ${r0+1}–${r1+1} of ${rows}, ${cols} tile(s) per row, given left to right then top to bottom, overlapping slightly.
+Transcribe all readable text faithfully, top to bottom. Where the board has a script layout, write each scene as:
+SECTION: <section name when it changes>
+N. VISUAL: <animation notes>
+ON-SCREEN: <text visible in the frame>
+VO: <voiceover>
+Don't invent text you can't read; skip text duplicated by the overlap. Reply with the transcription only.`,{images:b.map(t=>t.blob),modelTier:'default',cache:false});parts.push(text.trim())}
+ return parts.join('\n')}
+async function importFile(f,ta,m){
+ const n=f.name.toLowerCase();m.textContent='Reading '+f.name+'…';
+ try{let t;
+  if(n.endsWith('.docx'))t=await readDocx(f);
+  else if(/\.(xlsx|xls|csv)$/.test(n))t=n.endsWith('.csv')?await f.text():await readSheet(f);
+  else if(n.endsWith('.pdf'))t=await readPdf(f);
+  else if(f.type.startsWith('image/'))t=await readImage(f,s=>m.textContent=s);
+  else t=await f.text();
+  t=(t||'').trim();if(!t)throw new Error('No text found in that file. If it is a scanned PDF, export it as PNG instead.');
+  ta.value=(ta.value.trim()?ta.value.trim()+'\n\n':'')+t;m.textContent=`Added ${words(t)} words from ${f.name}. Check it, then save.`;
+  if(!$('#sT').value.trim())$('#sT').value=f.name.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ');
+ }catch(e){m.textContent=e?.code?errMsg(e):(e?.message==='load'?'Could not load the file reader. Try again.':e?.message||'Could not read that file.')}
+}
+$('#fS').onchange=e=>{const f=e.target.files[0];if(f)importFile(f,$('#sS'),$('#mS'));e.target.value=''};
+$('#fX').onchange=e=>{const f=e.target.files[0];if(f)importFile(f,$('#sX'),$('#mX'));e.target.value=''};
+
+/* ---------- local settings (GitHub copy) ---------- */
+if(window.__ssLocal){
+ $('#navSet').classList.remove('hide');const L=window.__ssLocal;
+ const fill=()=>{const c=L.cfg();$('#apiKey').value=c.key||'';$('#mQuick').value=c.models?.quick||L.MODELS.quick;$('#mDef').value=c.models?.default||L.MODELS.default;$('#mBig').value=c.models?.complex||L.MODELS.complex};fill();
+ $('#apiSave').onclick=()=>{L.setCfg({key:$('#apiKey').value.trim(),models:{quick:$('#mQuick').value.trim()||L.MODELS.quick,default:$('#mDef').value.trim()||L.MODELS.default,complex:$('#mBig').value.trim()||L.MODELS.complex}});$('#apiMsg').textContent='Saved in this browser.';$('#banner').classList.add('hide')};
+ $('#apiClear').onclick=()=>{L.setCfg({});fill();$('#apiMsg').textContent='Key removed from this browser.'};
+ $('#apiTest').onclick=async()=>{$('#apiMsg').textContent='Testing…';try{const {text}=await S('Reply with the single word: ready',{modelTier:'quick',cache:false});$('#apiMsg').textContent='Working: '+text.trim().slice(0,40)}catch(e){$('#apiMsg').textContent=errMsg(e)}};
+ $('#dataExport').onclick=async()=>{$('#dataMsg').textContent='Preparing…';try{const blob=await L.exportData();const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='script-studio-data.json';document.body.append(a);a.click();a.remove();$('#dataMsg').textContent='Downloaded script-studio-data.json.'}catch(e){$('#dataMsg').textContent='Export failed.'}};
+ $('#dataImport').onchange=async e=>{const f=e.target.files[0];if(!f)return;$('#dataMsg').textContent='Importing…';try{const n=await L.importData(f);$('#dataMsg').textContent=`Imported ${n} items. Reloading…`;setTimeout(()=>location.reload(),600)}catch(err){$('#dataMsg').textContent='That file could not be imported.'}};
+ $('#navClaude').classList.remove('hide');
+ if(!L.cfg().key){$('#banner').innerHTML='';$('#banner').append('The AI tools work in the Claude version, with nothing to set up: ',Object.assign(document.createElement('a'),{href:'https://claude.ai/artifact/RYoicN9vzDPmHLiGwy2pHp',target:'_blank',rel:'noopener',textContent:'Open Script Studio in Claude ↗',style:'color:inherit;font-weight:700'}),'. Everything else works here too.');$('#banner').classList.remove('hide')}
+}
+
+
+function drawAppIcon(){const c=document.createElement('canvas');c.width=c.height=512;const x=c.getContext('2d');
+ const R=(a,b,w,h,r)=>{x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()};
+ R(16,16,480,480,108);const g=x.createLinearGradient(0,16,0,496);g.addColorStop(0,'#efeee9');g.addColorStop(1,'#dcdcd6');x.fillStyle=g;x.fill();
+ const m=document.createElement('canvas');m.width=m.height=512;const y=m.getContext('2d');
+ y.fillStyle='#9b73ff';y.beginPath();y.arc(222,290,150,0,Math.PI*2);y.fill();y.globalCompositeOperation='destination-out';y.beginPath();y.arc(300,222,124,0,Math.PI*2);y.fill();
+ x.drawImage(m,0,0);
+ x.fillStyle='#9b73ff';x.beginPath();const cx=372,cy=130,o=62,n=26;for(let i=0;i<10;i++){const r=i%2?n:o,a=-Math.PI/2+i*Math.PI/5;x.lineTo(cx+r*Math.cos(a),cy+r*Math.sin(a))}x.closePath();x.fill();
+ return c.toDataURL('image/png')}
+/* ---------- boot ---------- */
+renderPick();renderEditor();renderSamples();if(ls.get('ss.view','script')==='sb')setView('sb');renderStyle();renderBoard();
+(async()=>{
+ const w=window.claude;if(!w?.use){$('#banner').textContent='Open this page in Claude to save work and use the AI tools.';$('#banner').classList.remove('hide');return}
+ w.use('sample').then(async s=>{S=s;if(s){const l=await s.limits().catch(()=>null);canImg=!!l?.images;canSearch=!!l?.webSearch}});
+ w.use('tts').then(t=>{TTS=t;renderVoice()});
+ w.use('assets').then(a=>AS=a);
+ w.use('desktop').then(async d=>{if(d?.app?.dock){d.app.dock.setIcon(drawAppIcon()).catch(()=>{});return}if(!d?.install)return;const st=await d.install.state().catch(()=>null);const b=$('#instApp');if(st==='available'){b.classList.remove('hide');b.onclick=()=>d.install.request().catch(()=>{})}else if(st==='installed'&&d.install.open){b.textContent='Open app';b.classList.remove('hide');b.onclick=()=>d.install.open()}}).catch(()=>{});
+ DB=await w.use('db');
+ if(!DB){$('#banner').textContent='Saving is unavailable right now, so work stays on this screen only.';$('#banner').classList.remove('hide');return}
+ const lt=setTimeout(()=>{$('#banner').textContent='Your saved work is taking a while to load…';$('#banner').classList.remove('hide')},10000);
+ const ok=()=>{clearTimeout(lt);if(!(window.__ssLocal&&!window.__ssLocal.cfg().key))$('#banner').classList.add('hide')};
+ const sub=(col,fn)=>DB.collection(col).onSnapshot(q=>{if(!q.metadata.fromCache)ok();fn(q.docs.map(d=>({...d.data(),id:d.id})))},()=>{});
+ sub('samples',a=>{samples=a;renderSamples()});
+ sub('pins',a=>{pins=a;renderBoard()});
+ sub('scripts',a=>{scripts=a;
+  if(!cur&&curId){const s=a.find(x=>x.id===curId);if(s)setCur(s)}
+  else if(cur){const s=a.find(x=>x.id===cur.id);const ed=document.activeElement?.closest?.('#editor');if(s&&!dirty&&!ed&&(s.updated||0)>(cur.updated||0)){cur=structuredClone(s);renderEditor()}}
+  renderPick();if(!location.hash||location.hash==='#voice')renderVoice()});
+ DB.doc('settings/style').onSnapshot(d=>{if(d.exists){styleDoc=d.data();renderStyle()}},()=>{});
+ DB.doc('settings/voice').onSnapshot(d=>{if(d.exists){voiceDoc={...voiceDoc,...d.data()};renderVoice();updTotals()}},()=>{});
+})();
+}
+</script>
+</body>
+</html>
